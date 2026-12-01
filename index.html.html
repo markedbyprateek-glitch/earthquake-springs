@@ -1,0 +1,3583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Earthquake Springs: DIY earthquake-resistant building kit website -->
+    <!-- Developed by @inkedbypratik -->
+    <meta charset="utf-8" />
+    <meta name="author" content="inkedbypratik" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="A student entrepreneurship project: earthquake-resistant building kit for schools."
+    />
+    <title>Earthquake Springs — Student Entrepreneur Project</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DM+Mono&family=Manrope:wght@500;700;800&display=swap");
+      :root {
+        --ink: #eaf8ff;
+        --blue: #50d8ff;
+        --orange: #ff7448;
+        --muted: #87a3b5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        min-height: 100%;
+        background: #03070d;
+        color: var(--ink);
+        font-family: Manrope, system-ui;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+        scrollbar-gutter: stable;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html,
+        body {
+          scroll-behavior: auto;
+        }
+      }
+      canvas {
+        display: block;
+        touch-action: none;
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        transition: opacity 0.35s;
+      }
+      #ui {
+        pointer-events: none;
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+      }
+      .brand {
+        position: absolute;
+        top: 24px;
+        left: clamp(20px, 4vw, 64px);
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.07em;
+      }
+      .brand b {
+        color: var(--blue);
+      }
+      .eyebrow {
+        position: absolute;
+        top: 61px;
+        left: clamp(20px, 4vw, 64px);
+        font: 10px "DM Mono";
+        letter-spacing: 0.14em;
+        color: #84a3b8;
+      }
+      .copy {
+        position: absolute;
+        left: clamp(20px, 4vw, 64px);
+        bottom: clamp(24px, 6vw, 72px);
+        width: min(340px, 80vw);
+      }
+      h1 {
+        font-size: clamp(32px, 3.8vw, 57px);
+        line-height: 0.94;
+        letter-spacing: -0.075em;
+        margin: 0 0 16px;
+      }
+      .copy p {
+        margin: 0;
+        color: #a7c0ce;
+        line-height: 1.55;
+        font-size: 14px;
+      }
+      .controls {
+        pointer-events: auto;
+        position: absolute;
+        right: clamp(20px, 4vw, 64px);
+        top: 24px;
+        display: flex;
+        gap: 8px;
+      }
+      .btn {
+        border: 1px solid #426a80;
+        background: #07131d;
+        color: var(--ink);
+        border-radius: 2px;
+        padding: 10px 12px;
+        font: 10px "DM Mono";
+        letter-spacing: 0.1em;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .btn:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+      #tip {
+        position: absolute;
+        display: none;
+        pointer-events: none;
+        transform: translate(-50%, calc(-100% - 12px));
+        padding: 10px 12px;
+        color: #fff;
+        background: #07141f;
+        border: 1px solid var(--orange);
+        font: 10px "DM Mono";
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        box-shadow: 0 0 24px #ff744833;
+      }
+      .hint {
+        position: absolute;
+        right: clamp(20px, 4vw, 64px);
+        bottom: 30px;
+        color: #708c9d;
+        font: 10px "DM Mono";
+        text-align: right;
+        line-height: 1.7;
+      }
+      .hint b {
+        color: var(--orange);
+      }
+      @media (max-width: 650px) {
+        .copy {
+          bottom: 28px;
+        }
+        .copy p {
+          max-width: 270px;
+        }
+        .controls {
+          top: auto;
+          bottom: 27px;
+          right: 20px;
+        }
+        .hint {
+          display: none;
+        }
+        .eyebrow {
+          top: 55px;
+        }
+        .btn {
+          padding: 8px;
+        }
+        .copy h1 {
+          font-size: 35px;
+        }
+      }
+
+      .project-panel {
+        pointer-events: auto;
+        position: absolute;
+        right: clamp(20px, 4vw, 64px);
+        top: 100px;
+        width: min(340px, 34vw);
+        max-height: calc(100vh - 190px);
+        overflow: auto;
+        padding: 20px 22px;
+        background: rgba(5, 14, 22, 0.84);
+        backdrop-filter: blur(12px);
+        border: 1px solid #26485a;
+        color: #eaf8ff;
+        box-shadow: 0 12px 40px #0005;
+      }
+      .panel-label {
+        font: 10px "DM Mono";
+        letter-spacing: 0.15em;
+        color: #50d8ff;
+      }
+      .sticker-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0 6px;
+      }
+      .box-sticker {
+        display: inline-block;
+        padding: 8px 10px;
+        background: #ff7448;
+        color: #07111a;
+        font: 800 9px "DM Mono";
+        letter-spacing: 0.08em;
+        transform: rotate(-2deg);
+        box-shadow: 2px 3px 0 #7b3526;
+      }
+      .gift-sticker {
+        display: inline-block;
+        padding: 8px 10px;
+        background: #50d8ff;
+        color: #041018;
+        font: 800 9px "DM Mono";
+        letter-spacing: 0.08em;
+        transform: rotate(2deg);
+        box-shadow: 2px 3px 0 #1c5366;
+      }
+      .project-panel h2 {
+        font-size: 26px;
+        letter-spacing: -0.06em;
+        margin: 10px 0;
+      }
+      .panel-intro {
+        font-size: 12px;
+        line-height: 1.55;
+        color: #a7c0ce;
+        margin: 0 0 15px;
+      }
+      .panel-subtitle {
+        font: 10px "DM Mono";
+        letter-spacing: 0.13em;
+        color: #ff9874;
+        margin: 16px 0 8px;
+      }
+      .project-panel ul {
+        margin: 0;
+        padding-left: 17px;
+        color: #d8eaf3;
+        font-size: 12px;
+        line-height: 1.8;
+      }
+      .team-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+      }
+      .team-grid span {
+        font: 11px "DM Mono";
+        padding: 8px;
+        border: 1px solid #254657;
+        background: #07131d;
+        color: #dff8ff;
+      }
+      .team-grid span:last-child {
+        grid-column: 1/-1;
+      }
+      @media (max-width: 900px) {
+        .project-panel {
+          top: 100px;
+          width: min(300px, 42vw);
+          max-height: calc(100vh - 180px);
+          padding: 15px;
+        }
+      }
+      @media (max-width: 650px) {
+        .project-panel {
+          display: none;
+        }
+      }
+
+      #ui {
+        transition: opacity 0.3s;
+      }
+      #model-stage {
+        height: 100vh;
+        min-height: 620px;
+        position: relative;
+        z-index: 1;
+      }
+      #contact-page {
+        position: relative;
+        z-index: 3;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #07111a, #03070d 65%);
+        padding: clamp(28px, 6vw, 84px);
+        border-top: 1px solid #1a394a;
+        display: flex;
+        align-items: center;
+      }
+      #contact-page .page-wrap {
+        width: min(1100px, 100%);
+        margin: auto;
+      }
+      #contact-page .page-kicker {
+        font: 11px "DM Mono";
+        letter-spacing: 0.18em;
+        color: var(--blue);
+      }
+      #contact-page h2 {
+        font-size: clamp(34px, 6vw, 72px);
+        line-height: 0.95;
+        letter-spacing: -0.08em;
+        margin: 16px 0 18px;
+        max-width: 750px;
+      }
+      #contact-page .lead {
+        max-width: 660px;
+        color: #a7c0ce;
+        font-size: 15px;
+        line-height: 1.7;
+      }
+      #contact-page .contact-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 22px;
+        margin-top: 38px;
+      }
+      #contact-page .contact-card {
+        border: 1px solid #234354;
+        background: rgba(8, 20, 30, 0.82);
+        padding: 24px;
+      }
+      #contact-page .contact-card h3 {
+        font-size: 18px;
+        margin: 0 0 12px;
+      }
+      #contact-page .contact-card p {
+        font-size: 13px;
+        color: #a7c0ce;
+        line-height: 1.65;
+      }
+      #contact-page .social-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      #contact-page .social-links a {
+        color: #eaf8ff;
+        text-decoration: none;
+        border: 1px solid #426a80;
+        padding: 11px 14px;
+        font: 10px "DM Mono";
+        letter-spacing: 0.08em;
+        transition: 0.2s;
+      }
+      #contact-page .social-links a:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+      #contact-page .sale-steps {
+        padding-left: 18px;
+        color: #d8eaf3;
+        font-size: 13px;
+        line-height: 1.9;
+      }
+      #contact-page .footer-note {
+        font: 10px "DM Mono";
+        letter-spacing: 0.1em;
+        color: #6e8a9b;
+        margin-top: 30px;
+      }
+      @media (max-width: 700px) {
+        #contact-page .contact-grid {
+          grid-template-columns: 1fr;
+        }
+        #contact-page {
+          padding: 28px 20px;
+        }
+        #contact-page h2 {
+          font-size: 40px;
+        }
+      }
+    </style>
+
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <style id="order-page-styles">
+      @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap");
+      /* page 2: order section (scrapbook look) - inkedbypratik */
+      #order-page {
+        --ink: #1a171c;
+        --char: #19171b;
+        --pink: #ff9ec7;
+        --pink-2: #ffb3d1;
+        --baby: #ffd6e7;
+        --cream: #fff4e6;
+        --rose: #c2457f;
+        --hand: "Caveat", "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive;
+        position: relative;
+        z-index: 3;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: clamp(92px, 10vw, 140px) clamp(20px, 6vw, 84px) clamp(160px, 15vw, 210px);
+        background: var(--char);
+        color: var(--cream);
+        font-family: Manrope, system-ui, sans-serif;
+      }
+      /* scalloped edge where the 3D scene ends */
+      #order-page::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 16px;
+        z-index: 6;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 50% 0, #03070d 0 10px, transparent 10.5px) 0 0/24px 16px
+            repeat-x,
+          radial-gradient(circle at 50% 0, var(--pink-2) 0 12.5px, transparent 13px) 0 0/24px 16px
+            repeat-x;
+      }
+
+      /* background layers */
+      #order-page .op-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      #order-page .op-dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(255, 179, 209, 0.17) 1.3px, transparent 1.8px);
+        background-size: 26px 26px;
+        -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, #000 30%, transparent 85%);
+        mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, #000 30%, transparent 85%);
+      }
+      #order-page .op-glow-a,
+      #order-page .op-glow-b {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(18px);
+      }
+      #order-page .op-glow-a {
+        width: min(620px, 70vw);
+        aspect-ratio: 1;
+        left: -14%;
+        top: 6%;
+        background: radial-gradient(circle, rgba(255, 158, 199, 0.22), transparent 66%);
+      }
+      #order-page .op-glow-b {
+        width: min(700px, 80vw);
+        aspect-ratio: 1;
+        right: -16%;
+        top: 22%;
+        background: radial-gradient(circle, rgba(255, 214, 231, 0.14), transparent 66%);
+      }
+      #order-page .op-grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.07;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      }
+      #order-page .op-tw {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        width: var(--s, 18px);
+        color: var(--c, var(--pink-2));
+        animation: op-twinkle var(--t, 3.2s) ease-in-out var(--dl, 0s) infinite;
+      }
+      #order-page .op-tw svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      @keyframes op-twinkle {
+        0%,
+        100% {
+          opacity: 0.25;
+          transform: scale(0.6) rotate(0);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.1) rotate(25deg);
+        }
+      }
+
+      /* layout */
+      #order-page .op-wrap {
+        position: relative;
+        z-index: 1;
+        width: min(1180px, 100%);
+        margin: auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        grid-template-areas: "head board" "rest board";
+        column-gap: clamp(28px, 5vw, 72px);
+        row-gap: clamp(22px, 3vw, 34px);
+        align-content: center;
+        align-items: center;
+      }
+      #order-page .op-head {
+        grid-area: head;
+        align-self: end;
+      }
+      #order-page .op-rest {
+        grid-area: rest;
+        align-self: start;
+      }
+
+      /* headline */
+      #order-page .op-dream {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 6px;
+        font: 700 clamp(30px, 4vw, 48px)/1 var(--hand);
+        color: var(--pink-2);
+        transform: rotate(-3deg);
+        transform-origin: left center;
+      }
+      #order-page .op-dream svg {
+        flex: none;
+        width: 0.7em;
+        height: 0.7em;
+        color: var(--cream);
+      }
+      #order-page .op-dream .op-sq {
+        width: 1.5em;
+        height: 0.6em;
+        color: var(--pink);
+      }
+      #order-page .op-title {
+        position: relative;
+        margin: 0;
+        font-weight: 800;
+        font-size: clamp(50px, 8.2vw, 116px);
+        line-height: 0.88;
+        letter-spacing: -0.065em;
+        word-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--cream);
+      }
+      #order-page .op-line {
+        display: block;
+      }
+      #order-page .op-build {
+        position: relative;
+        display: inline-block;
+        color: var(--pink);
+        text-shadow:
+          4px 5px 0 #6d2146,
+          0 0 40px rgba(255, 158, 199, 0.35);
+        padding-right: 0.04em;
+      }
+      #order-page .op-underline {
+        position: absolute;
+        left: -3%;
+        bottom: -0.17em;
+        width: 106%;
+        height: 0.3em;
+        overflow: visible;
+        pointer-events: none;
+      }
+      #order-page .op-underline path {
+        fill: none;
+        stroke: var(--pink-2);
+        stroke-linecap: round;
+        stroke-width: 7;
+        vector-effect: non-scaling-stroke;
+        filter: drop-shadow(0 0 8px rgba(255, 158, 199, 0.7));
+      }
+      #order-page .op-underline path + path {
+        stroke-width: 4;
+        opacity: 0.7;
+      }
+      #order-page .op-title .op-tw {
+        position: absolute;
+      }
+      .js #order-page .op-underline path {
+        stroke-dasharray: 520;
+        stroke-dashoffset: 520;
+        transition: stroke-dashoffset 1.1s cubic-bezier(0.5, 0, 0.2, 1) 0.7s;
+      }
+      .js #order-page .op-underline path + path {
+        transition-delay: 1.05s;
+      }
+      .js #order-page .op-title.in .op-underline path {
+        stroke-dashoffset: 0;
+      }
+
+      /* notebook-paper description */
+      #order-page .op-note {
+        position: relative;
+        max-width: 520px;
+        margin: clamp(30px, 4vw, 44px) 0 0;
+        padding: 20px 24px 22px 54px;
+        border-radius: 6px;
+        background: var(--cream);
+        color: #2a2530;
+        transform: rotate(-1deg);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+        background-image: repeating-linear-gradient(
+          transparent 0 29px,
+          rgba(255, 158, 199, 0.4) 29px 30px
+        );
+        background-position: 0 20px;
+      }
+      #order-page .op-note::before {
+        content: "";
+        position: absolute;
+        left: 38px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: rgba(240, 80, 143, 0.45);
+      }
+      #order-page .op-note::after {
+        content: "";
+        position: absolute;
+        left: -12px;
+        top: -13px;
+        width: 96px;
+        height: 26px;
+        transform: rotate(-6deg);
+        background: repeating-linear-gradient(
+          135deg,
+          rgba(255, 158, 199, 0.9) 0 8px,
+          rgba(255, 214, 231, 0.9) 8px 16px
+        );
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          97% 25%,
+          100% 50%,
+          97% 75%,
+          100% 100%,
+          0 100%,
+          3% 75%,
+          0 50%,
+          3% 25%
+        );
+      }
+      #order-page .op-note p {
+        margin: 0;
+        font:
+          600 clamp(16px, 1.5vw, 18px)/30px Manrope,
+          system-ui,
+          sans-serif;
+      }
+      #order-page .op-note mark {
+        color: inherit;
+        white-space: nowrap;
+        font-weight: 800;
+        background: linear-gradient(
+          transparent 52%,
+          rgba(255, 126, 176, 0.7) 52% 92%,
+          transparent 92%
+        );
+        padding: 0 2px;
+      }
+
+      /* CTA */
+      #order-page .op-cta-wrap {
+        margin-top: clamp(28px, 3.6vw, 40px);
+      }
+      #order-page .op-cta {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 22px 36px;
+        border: 3px solid var(--ink);
+        border-radius: 999px;
+        text-decoration: none;
+        color: var(--ink);
+        background: var(--pink);
+        font:
+          800 clamp(15px, 1.5vw, 18px) Manrope,
+          system-ui,
+          sans-serif;
+        letter-spacing: 0.06em;
+        box-shadow:
+          0 0 0 3px var(--cream),
+          6px 8px 0 3px var(--rose),
+          0 22px 44px -12px rgba(255, 158, 199, 0.55);
+        transition:
+          transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.3s,
+          background 0.25s;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #order-page .op-cta::after {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        border-radius: inherit;
+        border: 2px solid var(--pink-2);
+        opacity: 0;
+        pointer-events: none;
+        animation: op-ring 3s ease-out 1.2s infinite;
+      }
+      @keyframes op-ring {
+        0% {
+          opacity: 0.8;
+          transform: scale(1);
+        }
+        70%,
+        100% {
+          opacity: 0;
+          transform: scale(1.18, 1.6);
+        }
+      }
+      #order-page .op-cta .op-wa {
+        flex: none;
+        width: 1.4em;
+        height: 1.4em;
+      }
+      #order-page .op-cta .op-arrow {
+        display: inline-block;
+        font-size: 1.3em;
+        line-height: 1;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      #order-page .op-cta:hover,
+      #order-page .op-cta:focus-visible {
+        background: #ffb3d1;
+        transform: translate(-3px, -4px) rotate(-1.5deg);
+        animation: op-jelly 0.65s;
+        box-shadow:
+          0 0 0 3px #fff,
+          9px 12px 0 3px var(--rose),
+          0 30px 56px -12px rgba(255, 158, 199, 0.75);
+      }
+      #order-page .op-cta:hover .op-arrow,
+      #order-page .op-cta:focus-visible .op-arrow {
+        transform: translate(4px, -4px) rotate(8deg);
+      }
+      #order-page .op-cta:active {
+        transform: translate(4px, 5px);
+        animation: none;
+        box-shadow:
+          0 0 0 3px #fff,
+          2px 3px 0 3px var(--rose),
+          0 10px 24px -10px rgba(255, 158, 199, 0.6);
+      }
+      @keyframes op-jelly {
+        0% {
+          scale: 1 1;
+        }
+        30% {
+          scale: 1.09 0.9;
+        }
+        50% {
+          scale: 0.95 1.06;
+        }
+        70% {
+          scale: 1.03 0.98;
+        }
+        100% {
+          scale: 1 1;
+        }
+      }
+      #order-page .op-sp {
+        position: absolute;
+        width: 22px;
+        color: #fff;
+        opacity: 0;
+        scale: 0;
+        pointer-events: none;
+        transition:
+          scale 0.45s cubic-bezier(0.34, 1.9, 0.64, 1) calc(var(--i) * 70ms),
+          opacity 0.25s calc(var(--i) * 70ms);
+        filter: drop-shadow(0 0 6px rgba(255, 158, 199, 0.9));
+      }
+      #order-page .op-sp svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      #order-page .op-sp.a {
+        left: -12px;
+        top: -14px;
+        --i: 0;
+      }
+      #order-page .op-sp.b {
+        right: 22px;
+        top: -20px;
+        width: 16px;
+        --i: 1;
+        color: var(--cream);
+      }
+      #order-page .op-sp.c {
+        right: -14px;
+        bottom: -12px;
+        width: 26px;
+        --i: 2;
+      }
+      #order-page .op-sp.d {
+        left: 30px;
+        bottom: -18px;
+        width: 14px;
+        --i: 3;
+        color: var(--baby);
+      }
+      #order-page .op-cta:hover .op-sp,
+      #order-page .op-cta:focus-visible .op-sp {
+        opacity: 1;
+        scale: 1;
+      }
+      #order-page .op-under {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 18px 0 0 6px;
+        font: 700 clamp(22px, 2.4vw, 28px)/1.15 var(--hand);
+        color: var(--pink-2);
+      }
+      #order-page .op-under svg {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        margin-top: -4px;
+        color: var(--pink);
+      }
+      #order-page .op-under span {
+        max-width: 440px;
+      }
+
+      /* badges */
+      #order-page .op-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 10px;
+        list-style: none;
+        margin: clamp(30px, 4vw, 42px) 0 0;
+        padding: 0;
+      }
+      #order-page .op-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 14px 10px 11px;
+        border: 2.5px solid var(--ink);
+        border-radius: 999px;
+        font:
+          800 11px/1 Manrope,
+          system-ui,
+          sans-serif;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        text-transform: uppercase;
+        color: var(--ink);
+        background: var(--c, var(--pink));
+        transform: rotate(var(--r, 0deg));
+        box-shadow:
+          0 0 0 3px #fff,
+          0 10px 16px -4px rgba(0, 0, 0, 0.5);
+        cursor: default;
+      }
+      #order-page .op-badge svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+      }
+      #order-page .op-badge:hover {
+        animation: op-bwob 0.6s ease-in-out forwards;
+      }
+      @keyframes op-bwob {
+        0% {
+          transform: rotate(var(--r));
+        }
+        25% {
+          transform: rotate(calc(var(--r) - 7deg)) scale(1.08);
+        }
+        50% {
+          transform: rotate(calc(var(--r) + 6deg)) scale(1.1);
+        }
+        75% {
+          transform: rotate(calc(var(--r) - 3deg)) scale(1.09);
+        }
+        100% {
+          transform: rotate(calc(var(--r) + 2deg)) translateY(-3px) scale(1.08);
+        }
+      }
+
+      /* moodboard (product + stickers) */
+      #order-page .op-board {
+        grid-area: board;
+        position: relative;
+        width: min(100%, 520px);
+        margin-inline: auto;
+        aspect-ratio: 1/1.08;
+        container-type: inline-size;
+      }
+      #order-page .op-polaroid {
+        position: absolute;
+        inset: 6% 7% 4% 5%;
+        display: flex;
+        flex-direction: column;
+        padding: 5% 5% 0;
+        border-radius: 8px;
+        background: var(--cream);
+        transform: rotate(-2.5deg);
+        box-shadow:
+          0 34px 70px rgba(0, 0, 0, 0.6),
+          0 0 60px rgba(255, 158, 199, 0.18);
+      }
+      #order-page .op-photo {
+        position: relative;
+        flex: 1;
+        overflow: hidden;
+        border-radius: 4px;
+        background-color: var(--pink-2);
+        background-image:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.34) 50%, transparent 0),
+          linear-gradient(rgba(255, 255, 255, 0.34) 50%, transparent 0);
+        background-size: 30px 30px;
+        box-shadow: inset 0 0 0 2px rgba(26, 23, 28, 0.12);
+      }
+      #order-page .op-photo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.55), transparent 60%);
+        pointer-events: none;
+      }
+      #order-page .op-caption {
+        flex: none;
+        height: 17%;
+        display: grid;
+        place-items: center;
+        font: 700 clamp(20px, 6.4cqw, 32px)/1 var(--hand);
+        color: #2a2530;
+        letter-spacing: 0.01em;
+      }
+      #order-page .op-box {
+        position: absolute;
+        z-index: 1;
+        left: 50%;
+        top: 51%;
+        width: 88%;
+        height: auto;
+        translate: -50% -50%;
+        overflow: visible;
+        animation: op-bob 6.5s ease-in-out infinite alternate;
+        filter: drop-shadow(0 16px 14px rgba(26, 23, 28, 0.28));
+        transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      #order-page .op-box:hover {
+        rotate: -2.5deg;
+      }
+      @keyframes op-bob {
+        from {
+          transform: translateY(4px) rotate(-0.6deg);
+        }
+        to {
+          transform: translateY(-8px) rotate(0.8deg);
+        }
+      }
+      #order-page .op-box text {
+        font-family: Manrope, system-ui, sans-serif;
+      }
+      #order-page .op-box .mono {
+        font-family: "DM Mono", ui-monospace, monospace;
+      }
+      #order-page .op-tape {
+        position: absolute;
+        z-index: 5;
+        left: var(--x);
+        top: var(--y);
+        width: var(--w, 26%);
+        height: var(--h, 6.5%);
+        transform: rotate(var(--r, -4deg));
+        background: repeating-linear-gradient(
+          135deg,
+          rgba(255, 158, 199, 0.92) 0 9px,
+          rgba(255, 214, 231, 0.92) 9px 18px
+        );
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          97% 25%,
+          100% 50%,
+          97% 75%,
+          100% 100%,
+          0 100%,
+          3% 75%,
+          0 50%,
+          3% 25%
+        );
+      }
+
+      /* stickers */
+      #order-page .op-st {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        width: var(--w, 14%);
+        z-index: var(--z, 4);
+        transform: rotate(var(--r, 0deg));
+        animation: op-float var(--t, 6s) ease-in-out var(--dl, 0s) infinite alternate;
+        pointer-events: none;
+      }
+      @keyframes op-float {
+        from {
+          transform: translateY(0) rotate(var(--r, 0deg));
+        }
+        to {
+          transform: translateY(-9px) rotate(calc(var(--r, 0deg) + 3deg));
+        }
+      }
+      #order-page .op-in {
+        display: block;
+        width: 100%;
+        pointer-events: auto;
+        cursor: default;
+        filter: drop-shadow(2.5px 0 0 var(--cream)) drop-shadow(-2.5px 0 0 var(--cream))
+          drop-shadow(0 2.5px 0 var(--cream)) drop-shadow(0 -2.5px 0 var(--cream))
+          drop-shadow(0 9px 10px rgba(0, 0, 0, 0.5));
+      }
+      #order-page .op-in svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      #order-page .op-in:hover,
+      #order-page .op-in:active {
+        animation: op-wobble 0.75s ease-in-out forwards;
+      }
+      @keyframes op-wobble {
+        0% {
+          transform: rotate(0) scale(1);
+        }
+        20% {
+          transform: rotate(-11deg) scale(1.1);
+        }
+        40% {
+          transform: rotate(9deg) scale(1.13);
+        }
+        60% {
+          transform: rotate(-6deg) scale(1.1);
+        }
+        80% {
+          transform: rotate(4deg) scale(1.11);
+        }
+        100% {
+          transform: rotate(6deg) scale(1.12);
+        }
+      }
+      #order-page .op-label {
+        padding: 4.5% 6% 5.5%;
+        border-radius: 16px;
+        background: var(--cream);
+        text-align: center;
+        color: var(--ink);
+        outline: 2.5px dashed rgba(240, 80, 143, 0.7);
+        outline-offset: -7px;
+      }
+      #order-page .op-label b {
+        display: block;
+        white-space: nowrap;
+        font:
+          800 clamp(13px, 5.4cqw, 28px)/1 Manrope,
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+      }
+      #order-page .op-label i {
+        display: block;
+        white-space: nowrap;
+        margin-top: 0.1em;
+        font: 700 clamp(16px, 6.3cqw, 34px)/1 var(--hand);
+        font-style: normal;
+        color: #e23e84;
+      }
+      #order-page .op-gift {
+        padding: 0.55em 0.9em;
+        border-radius: 999px;
+        background: var(--baby);
+        color: var(--ink);
+        font:
+          800 clamp(8px, 2.45cqw, 12px)/1 "DM Mono",
+          ui-monospace,
+          monospace;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        text-align: center;
+      }
+      #order-page .op-checker {
+        aspect-ratio: 9/1;
+        border: 2.5px solid var(--ink);
+        border-radius: 4px;
+        background: conic-gradient(
+            var(--pink) 25%,
+            var(--cream) 0 50%,
+            var(--pink) 0 75%,
+            var(--cream) 0
+          )
+          0 0/16px 16px;
+      }
+      #order-page .op-doodle {
+        color: var(--pink-2);
+      }
+      #order-page .op-doodle .op-in {
+        filter: drop-shadow(0 0 8px rgba(255, 158, 199, 0.55));
+      }
+
+      /* scroll-reveal */
+      .js #order-page .op-reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+          opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s),
+          transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s);
+      }
+      .js #order-page .op-reveal.in {
+        opacity: 1;
+        transform: none;
+      }
+      .js #order-page .op-note.op-reveal {
+        transform: translateY(30px) rotate(-1deg);
+      }
+      .js #order-page .op-note.op-reveal.in {
+        transform: rotate(-1deg);
+      }
+      .js #order-page .op-pop {
+        opacity: 0;
+        scale: 0.4;
+        transition:
+          opacity 0.5s ease var(--d, 0s),
+          scale 0.75s cubic-bezier(0.34, 1.7, 0.64, 1) var(--d, 0s),
+          translate 0.5s ease-out;
+      }
+      .js #order-page .op-pop.in {
+        opacity: 1;
+        scale: 1;
+      }
+
+      /* marquee ribbon */
+      #order-page .op-marquee {
+        position: absolute;
+        z-index: 3;
+        left: -4%;
+        width: 108%;
+        bottom: clamp(30px, 4vw, 52px);
+        transform: rotate(-1.4deg);
+        overflow: hidden;
+        background: var(--pink);
+        border-block: 3px solid var(--ink);
+        box-shadow:
+          0 0 0 3px var(--cream),
+          0 14px 30px rgba(0, 0, 0, 0.5);
+        pointer-events: none;
+      }
+      #order-page .op-track {
+        display: flex;
+        width: max-content;
+        animation: op-marq 32s linear infinite;
+      }
+      #order-page .op-track span {
+        flex: none;
+        padding: 13px 0;
+        font:
+          800 clamp(13px, 1.5vw, 17px)/1 Manrope,
+          system-ui,
+          sans-serif;
+        letter-spacing: 0.14em;
+        color: var(--ink);
+        white-space: pre;
+      }
+      @keyframes op-marq {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* shortcut in the 3D view */
+      .btn-link {
+        display: inline-block;
+        text-decoration: none;
+        border-color: #ff9ec7;
+        color: #ffb3d1;
+        background: #1b1519;
+      }
+      .btn-link:hover {
+        background: #ff9ec7;
+        color: #1a171c;
+        border-color: #ff9ec7;
+        box-shadow: 0 0 18px rgba(255, 158, 199, 0.45);
+      }
+      .btn-link:focus-visible,
+      #order-page a:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 4px;
+      }
+
+      /* responsive */
+      @media (max-width: 900px) {
+        #order-page .op-wrap {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas: "head" "board" "rest";
+          row-gap: 30px;
+        }
+        #order-page .op-head,
+        #order-page .op-rest {
+          align-self: auto;
+        }
+        #order-page .op-head {
+          margin-bottom: clamp(14px, 3.4vw, 28px);
+        }
+        #order-page .op-caption {
+          justify-items: start;
+          padding-left: 3%;
+          font-size: clamp(17px, 5.2cqw, 28px);
+        }
+        #order-page .op-cap-x {
+          display: none;
+        }
+        #order-page .op-title {
+          font-size: clamp(52px, 14vw, 110px);
+        }
+        #order-page .op-board {
+          width: min(100%, 440px);
+        }
+        #order-page {
+          align-items: flex-start;
+        }
+      }
+      @media (max-width: 520px) {
+        #order-page {
+          padding-top: 84px;
+        }
+        #order-page .op-cta {
+          display: flex;
+          width: 100%;
+          padding: 20px 18px;
+        }
+        #order-page .op-note {
+          padding: 18px 18px 20px 46px;
+        }
+        #order-page .op-note::before {
+          left: 32px;
+        }
+        #order-page .op-badge {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 650px) {
+        .btn-link {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #order-page *,
+        #order-page *::before,
+        #order-page *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+        .js #order-page .op-reveal,
+        .js #order-page .op-note.op-reveal.in {
+          opacity: 1;
+        }
+        .js #order-page .op-reveal:not(.op-note) {
+          transform: none;
+        }
+        .js #order-page .op-pop {
+          opacity: 1;
+          scale: 1;
+        }
+        .js #order-page .op-underline path {
+          stroke-dashoffset: 0;
+        }
+      }
+    </style>
+
+    <style id="extra-styles">
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(60% 50% at 20% 25%, #0d3a52aa, transparent 70%),
+          radial-gradient(50% 45% at 85% 70%, #5a1f1255, transparent 70%),
+          linear-gradient(180deg, #02060c, #071622 55%, #0b1d2a);
+        animation: aur 14s ease-in-out infinite alternate;
+      }
+      @keyframes aur {
+        to {
+          filter: hue-rotate(18deg) brightness(1.15);
+        }
+      }
+      h1 {
+        background: linear-gradient(90deg, #eaf8ff, #50d8ff, #ff9874, #eaf8ff);
+        background-size: 250% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: shim 8s linear infinite;
+      }
+      @keyframes shim {
+        to {
+          background-position: -250% 0;
+        }
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .chips span {
+        font: 10px "DM Mono";
+        letter-spacing: 0.08em;
+        padding: 7px 10px;
+        border: 1px solid #2d5a70;
+        background: #07131dcc;
+        color: #bfefff;
+        border-radius: 20px;
+        animation: chip 3s ease-in-out infinite;
+      }
+      .chips span:nth-child(2) {
+        animation-delay: 0.5s;
+      }
+      .chips span:nth-child(3) {
+        animation-delay: 1s;
+      }
+      @keyframes chip {
+        50% {
+          border-color: #ff7448;
+          color: #ffd0bd;
+        }
+      }
+      .meter {
+        pointer-events: auto;
+        position: absolute;
+        left: 50%;
+        bottom: 28px;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 16px;
+        background: #06121cdd;
+        border: 1px solid #2d5a70;
+        backdrop-filter: blur(8px);
+        font: 10px "DM Mono";
+        letter-spacing: 0.1em;
+        color: #9fc3d4;
+      }
+      .meter output {
+        font: 800 20px Manrope;
+        color: #ff7448;
+        min-width: 44px;
+        text-align: right;
+        letter-spacing: -0.03em;
+      }
+      .meter input {
+        accent-color: #ff7448;
+        width: 110px;
+      }
+      .scrollcue {
+        position: absolute;
+        left: 50%;
+        bottom: 92px;
+        transform: translateX(-50%);
+        font: 9px "DM Mono";
+        letter-spacing: 0.2em;
+        color: #6f93a6;
+        animation: cue 1.8s ease-in-out infinite;
+      }
+      @keyframes cue {
+        50% {
+          transform: translate(-50%, 7px);
+          color: #50d8ff;
+        }
+      }
+      @media (max-width: 650px) {
+        .meter,
+        .scrollcue {
+          display: none;
+        }
+      }
+      #pdots {
+        position: fixed;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      #pdots a {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        border: 2px solid #8fb4c6;
+        background: transparent;
+        transition: 0.25s;
+        position: relative;
+      }
+      #pdots a:hover,
+      #pdots a.on {
+        background: #ff7448;
+        border-color: #ff7448;
+        transform: scale(1.35);
+      }
+      #pdots a::after {
+        content: attr(data-l);
+        position: absolute;
+        right: 20px;
+        top: -3px;
+        font: 9px "DM Mono";
+        letter-spacing: 0.1em;
+        color: #fff;
+        background: #07141f;
+        padding: 3px 7px;
+        border: 1px solid #ff7448;
+        opacity: 0;
+        pointer-events: none;
+        white-space: nowrap;
+        transition: 0.2s;
+      }
+      #pdots a:hover::after {
+        opacity: 1;
+      }
+      #pbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 0;
+        z-index: 40;
+        background: linear-gradient(90deg, #50d8ff, #ff7448);
+      }
+      .bst {
+        position: fixed;
+        z-index: 50;
+        pointer-events: none;
+        animation: bst 0.9s ease-out forwards;
+      }
+      @keyframes bst {
+        to {
+          transform: translate(var(--dx), var(--dy)) rotate(200deg);
+          opacity: 0;
+        }
+      }
+      #order-page::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: radial-gradient(
+          380px 380px at var(--mx, 50%) var(--my, 40%),
+          #ff9ec733,
+          transparent 70%
+        );
+      }
+      .op-st.wig {
+        animation: wg 0.6s ease;
+      }
+      @keyframes wg {
+        40% {
+          scale: 1.28;
+        }
+        70% {
+          scale: 0.92;
+        }
+      }
+      .op-polaroid {
+        cursor: pointer;
+      }
+      /* page 3: what is inside the box */
+      #kit-page {
+        position: relative;
+        z-index: 3;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: 100vh;
+        padding: clamp(70px, 8vw, 110px) clamp(20px, 6vw, 84px) 70px;
+        color: #eaf8ff;
+        background: #07111a;
+        border-top: 1px solid #1a394a;
+      }
+      .kp-bg {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(50% 40% at 15% 10%, #ff744826, transparent 70%),
+          radial-gradient(45% 40% at 90% 60%, #50d8ff1f, transparent 70%),
+          repeating-linear-gradient(45deg, #ffffff06 0 2px, transparent 2px 22px);
+      }
+      .kp-wrap {
+        width: min(1180px, 100%);
+        margin: auto;
+      }
+      .kp-kick {
+        font: 11px "DM Mono";
+        letter-spacing: 0.18em;
+        color: #50d8ff;
+        margin: 0;
+      }
+      #kit-title {
+        font-size: clamp(36px, 6vw, 76px);
+        line-height: 0.95;
+        letter-spacing: -0.08em;
+        margin: 14px 0;
+      }
+      #kit-title span {
+        color: #ff7448;
+      }
+      .kp-lead {
+        max-width: 600px;
+        color: #a7c0ce;
+        line-height: 1.65;
+        font-size: 15px;
+        margin: 0 0 30px;
+      }
+      .kp-stage {
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 26px;
+        align-items: center;
+      }
+      .kp-boxwrap {
+        position: relative;
+        text-align: center;
+        border: 1px solid #234354;
+        background: linear-gradient(180deg, #0a1b28, #07111a);
+        padding: 18px 10px 20px;
+        border-radius: 6px;
+      }
+      #kit-box {
+        width: 100%;
+        max-width: 560px;
+        cursor: pointer;
+        overflow: visible;
+        animation: bob 5s ease-in-out infinite;
+      }
+      @keyframes bob {
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+      #kit-box .kb-it {
+        transform: translateY(130px) scale(0.6);
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        transition:
+          transform 0.7s cubic-bezier(0.2, 1.3, 0.4, 1),
+          opacity 0.4s,
+          filter 0.3s;
+        transition-delay: calc(var(--n) * 70ms);
+      }
+      #kit-box.open .kb-it {
+        transform: translateY(var(--ty)) rotate(var(--r)) scale(1);
+        opacity: 1;
+      }
+      #kit-box .kb-it.hl {
+        filter: drop-shadow(0 0 10px #ff7448) brightness(1.15);
+      }
+      #kit-box .kb-lid {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.5, 1);
+      }
+      #kit-box .kb-in {
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      #kit-box.open .kb-in {
+        opacity: 1;
+      }
+      #kit-box.open .kb-lid {
+        transform: translate(-75px, -95px) rotate(-18deg);
+      }
+      .kp-boxwrap .btn {
+        margin-top: 6px;
+      }
+      .kp-detail {
+        border: 1px solid #ff7448;
+        background: #0a1824;
+        padding: 22px;
+        box-shadow: 0 0 40px #ff744822;
+        min-height: 250px;
+      }
+      .kp-detail .kd-art {
+        width: 84px;
+        height: 84px;
+        background: #fff4e6;
+        border-radius: 12px;
+        padding: 8px;
+        transform: rotate(-4deg);
+        box-shadow: 3px 4px 0 #7b3526;
+      }
+      .kp-detail h3 {
+        font-size: 24px;
+        letter-spacing: -0.05em;
+        margin: 18px 0 8px;
+      }
+      .kp-detail p {
+        margin: 0;
+        color: #b4cbd8;
+        line-height: 1.65;
+        font-size: 14px;
+      }
+      .kp-detail.flash {
+        animation: fl 0.45s ease;
+      }
+      @keyframes fl {
+        from {
+          transform: translateY(8px);
+          opacity: 0.4;
+        }
+      }
+      .kp-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 14px;
+        margin-top: 30px;
+      }
+      .kp-card {
+        --rx: 0deg;
+        --ry: 0deg;
+        font: inherit;
+        color: #eaf8ff;
+        text-align: left;
+        cursor: pointer;
+        border: 1px solid #234354;
+        background: #0a1824;
+        padding: 14px;
+        border-radius: 8px;
+        transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry));
+        transition:
+          transform 0.15s,
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .kp-card:hover,
+      .kp-card.on {
+        border-color: #ff7448;
+        background: #10202e;
+      }
+      .kp-card .ca {
+        background: #fff4e6;
+        border-radius: 8px;
+        padding: 10px;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        margin-bottom: 10px;
+      }
+      .kp-card .ca svg {
+        width: 100%;
+        height: 100%;
+        transition: transform 0.3s;
+      }
+      .kp-card:hover .ca svg {
+        transform: scale(1.12) rotate(-6deg);
+      }
+      .kp-card b {
+        font: 11px "DM Mono";
+        letter-spacing: 0.06em;
+        display: block;
+      }
+      .kp-card small {
+        font: 9px "DM Mono";
+        color: #ff9874;
+        letter-spacing: 0.1em;
+      }
+      .kp-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 34px;
+        align-items: center;
+      }
+      .kp-cta .btn {
+        text-decoration: none;
+        display: inline-block;
+      }
+      .kp-cta .btn.hot {
+        background: #ff7448;
+        color: #07111a;
+        border-color: #ff7448;
+        font-weight: 800;
+      }
+      .kp-foot {
+        font: 10px "DM Mono";
+        letter-spacing: 0.1em;
+        color: #6e8a9b;
+        margin-top: 34px;
+      }
+      @media (max-width: 860px) {
+        .kp-stage {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #kit-box,
+        body::before,
+        h1,
+        .chips span {
+          animation: none;
+        }
+      }
+      .kp-dev {
+        font: 9px "DM Mono", monospace;
+        letter-spacing: 0.12em;
+        color: #4d6677;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- page 1: 3D model -->
+    <section id="model-stage">
+      <div id="ui">
+        <div class="brand">EARTHQUAKE <b>SPRINGS</b></div>
+        <div class="eyebrow">LIVE STRUCTURAL MODEL / 01</div>
+        <div class="copy">
+          <h1>A skyscraper<br />with a shock absorber.</h1>
+          <p>
+            Explore the interactive model and discover our DIY earthquake-resistant building kit.
+            Designed for schools, the kit helps students learn how flexible foundations can reduce
+            building motion.
+          </p>
+          <div class="chips">
+            <span>15 FLOORS</span><span>6 SPRINGS</span><span>1 SAFER CLASSROOM</span>
+          </div>
+        </div>
+        <div class="scrollcue">SCROLL ↓</div>
+        <div class="meter">
+          <label for="intensity">QUAKE POWER</label
+          ><input id="intensity" type="range" min=".5" max="1.8" step=".1" value="1" /><output
+            id="mag"
+            >0.0</output
+          ><span>MAG</span>
+        </div>
+        <div class="controls">
+          <button class="btn" id="shake">TRIGGER QUake</button
+          ><button class="btn" id="wire">WIREFRAME: ON</button
+          ><a class="btn btn-link" href="#order-page">ORDER KIT ↗</a>
+        </div>
+        <div id="tip"></div>
+        <div class="project-panel">
+          <div class="panel-label">THE PRODUCT / DIY STEM KIT</div>
+          <div class="sticker-row">
+            <span class="box-sticker">WHAT’S INSIDE THE BOX</span
+            ><span class="gift-sticker">RANDOM GIFT ON LUCK ✦</span>
+          </div>
+          <h2>Build. Shake. Learn.</h2>
+          <p class="panel-intro">
+            A hands-on classroom kit that lets students assemble a cardboard building model and
+            explore earthquake movement and foundation stability.
+          </p>
+          <div class="panel-subtitle">WHAT’S INSIDE THE BOX</div>
+          <ul>
+            <li>Cardboard building model pieces</li>
+            <li>Motor and demonstration components</li>
+            <li>Glue and scissors</li>
+            <li>Assembly and activity materials</li>
+          </ul>
+          <div class="panel-subtitle">OUR TEAM</div>
+          <div class="team-grid">
+            <span>Pankuri</span><span>Ambika</span><span>Bhavika</span><span>Pratibha</span
+            ><span>Kanchan</span>
+          </div>
+          <div class="panel-subtitle">OUR BUSINESS</div>
+          <p class="panel-intro">
+            We create and package these kits, offer them to schools, and earn revenue through kit
+            sales.
+          </p>
+        </div>
+        <div class="hint">
+          DRAG TO ORBIT · WHEEL TO ZOOM + SCROLL PAGE<br /><b>HOVER + CLICK</b> A SPRING TO FOCUS
+        </div>
+      </div>
+    </section>
+
+    <!-- page 2: order -->
+    <section id="order-page" aria-labelledby="order-title">
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+        <defs>
+          <symbol id="op-bow" viewBox="0 0 100 100">
+            <g stroke="#1a171c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M46 62 L30 90 L44 84 L50 66 Z" fill="#ff7fb0" />
+              <path d="M54 62 L70 90 L56 84 L50 66 Z" fill="#ff7fb0" />
+              <path d="M50 50 C34 24 8 26 8 46 C8 66 34 74 50 50 Z" fill="#ff9ec7" />
+              <path d="M50 50 C66 24 92 26 92 46 C92 66 66 74 50 50 Z" fill="#ff9ec7" />
+              <ellipse cx="50" cy="52" rx="9" ry="11" fill="#ffb3d1" />
+            </g>
+            <path
+              d="M20 40 C22 34 28 32 33 34 M80 40 C78 34 72 32 67 34"
+              stroke="#fff"
+              stroke-width="3"
+              fill="none"
+              stroke-linecap="round"
+              opacity=".8"
+            />
+          </symbol>
+          <symbol id="op-bunny" viewBox="0 0 100 100">
+            <g stroke="#1a171c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+              <ellipse
+                cx="34"
+                cy="26"
+                rx="9"
+                ry="22"
+                transform="rotate(-10 34 26)"
+                fill="#fff4e6"
+              />
+              <ellipse cx="66" cy="26" rx="9" ry="22" transform="rotate(10 66 26)" fill="#fff4e6" />
+              <ellipse cx="50" cy="64" rx="34" ry="28" fill="#fff4e6" />
+            </g>
+            <ellipse
+              cx="34"
+              cy="28"
+              rx="3.8"
+              ry="14"
+              transform="rotate(-10 34 28)"
+              fill="#ffb3d1"
+            />
+            <ellipse cx="66" cy="28" rx="3.8" ry="14" transform="rotate(10 66 28)" fill="#ffb3d1" />
+            <circle cx="38" cy="62" r="3.4" fill="#1a171c" />
+            <circle cx="62" cy="62" r="3.4" fill="#1a171c" />
+            <circle cx="39" cy="61" r="1.1" fill="#fff" />
+            <circle cx="63" cy="61" r="1.1" fill="#fff" />
+            <ellipse cx="29" cy="71" rx="6" ry="3.6" fill="#ff9ec7" opacity=".85" />
+            <ellipse cx="71" cy="71" rx="6" ry="3.6" fill="#ff9ec7" opacity=".85" />
+            <path
+              d="M47 68 L53 68 L50 72 Z"
+              fill="#ff7fb0"
+              stroke="#1a171c"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M50 72 Q50 77 44 76 M50 72 Q50 77 56 76"
+              fill="none"
+              stroke="#1a171c"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+          </symbol>
+          <symbol id="op-cat" viewBox="0 0 100 100">
+            <g stroke="#1a171c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M16 46 L18 12 L42 30 Z" fill="#ffd6e7" />
+              <path d="M84 46 L82 12 L58 30 Z" fill="#ffd6e7" />
+              <ellipse cx="50" cy="60" rx="36" ry="28" fill="#ffd6e7" />
+            </g>
+            <path d="M22 38 L23 22 L34 31 Z" fill="#ff9ec7" />
+            <path d="M78 38 L77 22 L66 31 Z" fill="#ff9ec7" />
+            <path
+              d="M33 58 Q38 52 43 58 M57 58 Q62 52 67 58"
+              fill="none"
+              stroke="#1a171c"
+              stroke-width="3.2"
+              stroke-linecap="round"
+            />
+            <ellipse cx="29" cy="68" rx="6" ry="3.6" fill="#ff9ec7" opacity=".85" />
+            <ellipse cx="71" cy="68" rx="6" ry="3.6" fill="#ff9ec7" opacity=".85" />
+            <path
+              d="M47 65 L53 65 L50 69 Z"
+              fill="#ff7fb0"
+              stroke="#1a171c"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M50 69 Q50 74 45 73 M50 69 Q50 74 55 73"
+              fill="none"
+              stroke="#1a171c"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M13 62 L25 64 M13 71 L25 69 M87 62 L75 64 M87 71 L75 69"
+              stroke="#1a171c"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+          </symbol>
+          <symbol id="op-heart" viewBox="0 0 100 100">
+            <path
+              d="M50 86 C8 56 10 20 33 20 C43 20 49 27 50 33 C51 27 57 20 67 20 C90 20 92 56 50 86 Z"
+              fill="#ff7fb0"
+              stroke="#1a171c"
+              stroke-width="3.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M26 34 C27 29 32 27 36 29"
+              fill="none"
+              stroke="#fff"
+              stroke-width="4"
+              stroke-linecap="round"
+              opacity=".85"
+            />
+          </symbol>
+          <symbol id="op-star" viewBox="0 0 100 100">
+            <path
+              d="M50 8 L61 38 L93 39 L67 58 L77 90 L50 71 L23 90 L33 58 L7 39 L39 38 Z"
+              fill="#fff4e6"
+              stroke="#1a171c"
+              stroke-width="3.5"
+              stroke-linejoin="round"
+            />
+          </symbol>
+          <symbol id="op-sparkle" viewBox="0 0 100 100">
+            <path
+              d="M50 4 C53 34 66 47 96 50 C66 53 53 66 50 96 C47 66 34 53 4 50 C34 47 47 34 50 4 Z"
+              fill="currentColor"
+            />
+          </symbol>
+          <symbol id="op-zig" viewBox="0 0 100 40">
+            <path
+              d="M4 30 L22 8 L40 30 L58 8 L76 30 L96 8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </symbol>
+          <symbol id="op-i-spring" viewBox="0 0 24 24">
+            <path
+              d="M12 3v2l-5 2 10 2-10 2 10 2-10 2 5 2v2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </symbol>
+          <symbol id="op-i-pencil" viewBox="0 0 24 24">
+            <path
+              d="M4 20l1.2-4.8L16 4.4a1.8 1.8 0 0 1 2.6 0l1 1a1.8 1.8 0 0 1 0 2.6L8.8 18.8 4 20zM14 6.5l3.5 3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </symbol>
+          <symbol id="op-i-cube" viewBox="0 0 24 24">
+            <path
+              d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12L4 7.5M12 12v9"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </symbol>
+          <symbol id="op-i-wa" viewBox="0 0 24 24">
+            <path
+              d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M9 8.5c.3 2.8 2.7 5.2 5.5 5.5l1.3-1.3-2-1-1 .7a4 4 0 0 1-1.9-1.9l.7-1-1-2L9 8.5z"
+              fill="currentColor"
+            />
+          </symbol>
+        </defs>
+      </svg>
+      <div class="op-bg" aria-hidden="true">
+        <span class="op-dots"></span><span class="op-glow-a"></span><span class="op-glow-b"></span
+        ><span class="op-grain"></span
+        ><span
+          class="op-tw"
+          style="--x: 6%; --y: 14%; --s: 20px; --t: 3.4s; --dl: 0s; --c: var(--pink-2)"
+          ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <use href="#op-sparkle" /></svg></span
+        ><span
+          class="op-tw"
+          style="--x: 44%; --y: 8%; --s: 14px; --t: 2.8s; --dl: 0.6s; --c: var(--cream)"
+          ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <use href="#op-sparkle" /></svg></span
+        ><span
+          class="op-tw"
+          style="--x: 93%; --y: 10%; --s: 22px; --t: 3.8s; --dl: 1.1s; --c: var(--pink-2)"
+          ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <use href="#op-sparkle" /></svg></span
+        ><span
+          class="op-tw"
+          style="--x: 52%; --y: 46%; --s: 12px; --t: 3s; --dl: 0.3s; --c: var(--cream)"
+          ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <use href="#op-sparkle" /></svg></span
+        ><span
+          class="op-tw"
+          style="--x: 3%; --y: 62%; --s: 16px; --t: 3.6s; --dl: 1.6s; --c: var(--pink-2)"
+          ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <use href="#op-sparkle" /></svg></span
+        ><span
+          class="op-tw"
+          style="--x: 96%; --y: 58%; --s: 14px; --t: 3.1s; --dl: 0.9s; --c: var(--cream)"
+          ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <use href="#op-sparkle" /></svg></span
+        ><span
+          class="op-tw"
+          style="--x: 38%; --y: 80%; --s: 18px; --t: 3.5s; --dl: 0.4s; --c: var(--pink-2)"
+          ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <use href="#op-sparkle" /></svg></span
+        ><span
+          class="op-tw"
+          style="--x: 80%; --y: 78%; --s: 12px; --t: 2.9s; --dl: 1.4s; --c: var(--cream)"
+          ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <use href="#op-sparkle" /></svg
+        ></span>
+      </div>
+
+      <div class="op-wrap">
+        <div class="op-head">
+          <p class="op-dream op-reveal" style="--d: 0s">
+            <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+              <use href="#op-sparkle" /></svg
+            >Dream it. Build it.<svg
+              class="op-sq"
+              viewBox="0 0 100 40"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#op-zig" />
+            </svg>
+          </p>
+          <h2 class="op-title op-reveal" id="order-title" style="--d: 0.08s">
+            <span class="op-line">READY TO</span>
+            <span class="op-line"
+              ><span class="op-build"
+                >BUILD?<svg
+                  class="op-underline"
+                  viewBox="0 0 420 40"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M6 26 C60 8 96 34 150 20 S250 8 300 24 S380 30 414 12" />
+                  <path d="M44 37 C120 29 220 40 336 31" /></svg></span></span
+            ><span
+              class="op-tw"
+              style="--x: 100%; --y: -6%; --s: 34px; --t: 3s; --dl: 0.2s; --c: var(--cream)"
+              ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <use href="#op-sparkle" /></svg></span
+            ><span class="op-tw" style="--x: 104%; --y: 36%; --s: 18px; --t: 3.6s; --dl: 0.9s"
+              ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <use href="#op-sparkle" /></svg
+            ></span>
+          </h2>
+        </div>
+
+        <div class="op-board">
+          <div class="op-polaroid op-reveal" style="--d: 0.1s">
+            <div class="op-photo">
+              <svg
+                class="op-box"
+                viewBox="0 100 432 330"
+                role="img"
+                aria-label="The Earthquake Springs DIY building kit box"
+              >
+                <ellipse cx="216" cy="420" rx="150" ry="9" fill="rgba(26,23,28,.22)" />
+                <g stroke="#1a171c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M300 170 L372 122 L372 352 L300 402 Z" fill="#f0b9cf" />
+                  <path d="M60 170 L132 122 L372 122 L300 170 Z" fill="#ffd6e7" />
+                  <rect x="60" y="170" width="240" height="232" fill="#fff4e6" />
+                </g>
+                <path d="M178 170 L250 122 L282 122 L210 170 Z" fill="#ff9ec7" opacity=".95" />
+                <g transform="matrix(1 -0.6667 0 1 300 170)">
+                  <text
+                    class="mono"
+                    transform="translate(37,118) rotate(-90)"
+                    text-anchor="middle"
+                    font-size="12"
+                    letter-spacing="3"
+                    fill="#1a171c"
+                  >
+                    EQ SPRINGS
+                  </text>
+                </g>
+                <text
+                  class="mono"
+                  x="78"
+                  y="196"
+                  font-size="10"
+                  letter-spacing="2.5"
+                  fill="#1a171c"
+                >
+                  DIY STEM KIT
+                </text>
+                <path
+                  d="M280 186 C262 174 264 162 272 162 C276 162 279 165 280 168 C281 165 284 162 288 162 C296 162 298 174 280 186 Z"
+                  fill="#ff7fb0"
+                  stroke="#1a171c"
+                  stroke-width="2.4"
+                  stroke-linejoin="round"
+                />
+                <text
+                  x="180"
+                  y="230"
+                  text-anchor="middle"
+                  font-size="27"
+                  font-weight="800"
+                  letter-spacing="-1"
+                  fill="#1a171c"
+                >
+                  EARTHQUAKE
+                </text>
+                <text
+                  x="180"
+                  y="256"
+                  text-anchor="middle"
+                  font-size="27"
+                  font-weight="800"
+                  letter-spacing="-1"
+                  fill="#e23e84"
+                >
+                  SPRINGS
+                </text>
+                <g stroke="#1a171c" stroke-width="3" fill="none" stroke-linecap="round">
+                  <path d="M128 302 q-9 8 0 16" />
+                  <path d="M114 296 q-14 12 0 28" />
+                  <path d="M232 302 q9 8 0 16" />
+                  <path d="M246 296 q14 12 0 28" />
+                </g>
+                <rect
+                  x="148"
+                  y="272"
+                  width="64"
+                  height="64"
+                  rx="5"
+                  fill="#ffb3d1"
+                  stroke="#1a171c"
+                  stroke-width="3.5"
+                />
+                <path
+                  d="M148 288 H212 M148 322 H212"
+                  stroke="#1a171c"
+                  stroke-width="2"
+                  opacity=".55"
+                />
+                <circle cx="169" cy="302" r="3.2" fill="#1a171c" />
+                <circle cx="191" cy="302" r="3.2" fill="#1a171c" />
+                <ellipse cx="160" cy="311" rx="5" ry="3" fill="#ff7fb0" />
+                <ellipse cx="200" cy="311" rx="5" ry="3" fill="#ff7fb0" />
+                <path
+                  d="M175 310 Q180 316 185 310"
+                  fill="none"
+                  stroke="#1a171c"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M156 338 L204 346 L156 354 L204 362 L156 370 L204 378"
+                  fill="none"
+                  stroke="#e23e84"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path d="M118 384 H242" stroke="#1a171c" stroke-width="4" stroke-linecap="round" />
+                <text
+                  class="mono"
+                  x="180"
+                  y="397"
+                  text-anchor="middle"
+                  font-size="9"
+                  letter-spacing="2"
+                  fill="#1a171c"
+                  opacity=".8"
+                >
+                  BUILD · SHAKE · LEARN
+                </text>
+              </svg>
+            </div>
+            <div class="op-caption" aria-hidden="true">
+              <span>earthquake springs<span class="op-cap-x"> ♡ diy kit</span></span>
+            </div>
+          </div>
+          <span
+            class="op-tape op-pop"
+            style="--x: 37%; --y: 1.2%; --w: 27%; --h: 6.2%; --r: -4deg; --d: 0.5s"
+          ></span>
+          <div
+            class="op-st op-pop"
+            data-depth="16"
+            style="
+              --x: -3%;
+              --y: -1%;
+              --w: 25%;
+              --r: -14deg;
+              --t: 6.4s;
+              --dl: 0s;
+              --d: 0.35s;
+              --z: 4;
+            "
+          >
+            <span class="op-in"
+              ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <use href="#op-bow" /></svg
+            ></span>
+          </div>
+          <div
+            class="op-st op-pop"
+            data-depth="20"
+            style="
+              --x: 76%;
+              --y: -3%;
+              --w: 24%;
+              --r: 9deg;
+              --t: 7.2s;
+              --dl: 0.8s;
+              --d: 0.45s;
+              --z: 4;
+            "
+          >
+            <span class="op-in"
+              ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <use href="#op-cat" /></svg
+            ></span>
+          </div>
+          <div
+            class="op-st op-pop"
+            data-depth="22"
+            style="
+              --x: -5%;
+              --y: 61%;
+              --w: 28%;
+              --r: -9deg;
+              --t: 6.8s;
+              --dl: 0.4s;
+              --d: 0.55s;
+              --z: 4;
+            "
+          >
+            <span class="op-in"
+              ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <use href="#op-bunny" /></svg
+            ></span>
+          </div>
+          <div
+            class="op-st op-pop"
+            data-depth="26"
+            style="
+              --x: 87%;
+              --y: 33%;
+              --w: 13%;
+              --r: 14deg;
+              --t: 5.4s;
+              --dl: 1.1s;
+              --d: 0.65s;
+              --z: 4;
+            "
+          >
+            <span class="op-in"
+              ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <use href="#op-heart" /></svg
+            ></span>
+          </div>
+          <div
+            class="op-st op-pop"
+            data-depth="28"
+            style="
+              --x: -2%;
+              --y: 36%;
+              --w: 11%;
+              --r: -16deg;
+              --t: 6.1s;
+              --dl: 0.2s;
+              --d: 0.75s;
+              --z: 4;
+            "
+          >
+            <span class="op-in"
+              ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <use href="#op-star" /></svg
+            ></span>
+          </div>
+          <div
+            class="op-st op-pop"
+            data-depth="30"
+            style="
+              --x: -1%;
+              --y: 26.5%;
+              --w: 8.5%;
+              --r: -12deg;
+              --t: 5.8s;
+              --dl: 0.6s;
+              --d: 0.85s;
+              --z: 5;
+            "
+          >
+            <span class="op-in"
+              ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <use href="#op-heart" /></svg
+            ></span>
+          </div>
+          <div
+            class="op-st op-doodle op-pop"
+            data-depth="18"
+            style="--x: 84%; --y: 60%; --w: 12%; --r: -8deg; --t: 7s; --dl: 0.3s; --d: 0.7s"
+          >
+            <span class="op-in"
+              ><svg viewBox="0 0 100 40" aria-hidden="true" focusable="false">
+                <use href="#op-zig" /></svg
+            ></span>
+          </div>
+          <div
+            class="op-st op-pop"
+            data-depth="24"
+            style="
+              --x: 60%;
+              --y: 71.5%;
+              --w: 41%;
+              --r: -6deg;
+              --t: 6.2s;
+              --dl: 0.5s;
+              --d: 0.6s;
+              --z: 6;
+            "
+          >
+            <span class="op-in op-label"><b>Small Kit.</b><i>Big Impact ♡</i></span>
+          </div>
+          <div
+            class="op-st op-pop"
+            data-depth="14"
+            style="--x: 26%; --y: -5.5%; --w: auto; --r: 3deg; --t: 6.6s; --dl: 0.9s; --d: 0.95s"
+          >
+            <span class="op-in op-gift">RANDOM GIFT ON LUCK ✦</span>
+          </div>
+          <div
+            class="op-st op-pop"
+            data-depth="12"
+            style="
+              --x: 62%;
+              --y: 93.5%;
+              --w: 33%;
+              --r: -3deg;
+              --t: 7.4s;
+              --dl: 0.1s;
+              --d: 1s;
+              --z: 5;
+            "
+          >
+            <span class="op-in op-checker"></span>
+          </div>
+          <div
+            class="op-tw"
+            style="--x: 70%; --y: 12%; --s: 30px; --t: 3s; --dl: 0.4s; --c: #fff; z-index: 7"
+          >
+            <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+              <use href="#op-sparkle" />
+            </svg>
+          </div>
+          <div
+            class="op-tw"
+            style="
+              --x: 12%;
+              --y: 22%;
+              --s: 18px;
+              --t: 3.6s;
+              --dl: 1.2s;
+              --c: var(--cream);
+              z-index: 7;
+            "
+          >
+            <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+              <use href="#op-sparkle" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="op-rest">
+          <div class="op-note op-reveal" style="--d: 0.18s">
+            <p>Bring earthquake engineering to your classroom. <mark>Get your own kit.</mark></p>
+          </div>
+
+          <div class="op-cta-wrap op-reveal" style="--d: 0.28s">
+            <a
+              class="op-cta"
+              data-wa
+              href="https://wa.me/?text=Hi!%20I'm%20interested%20in%20ordering%20the%20Earthquake%20Springs%20DIY%20kit.%20Please%20share%20the%20price%2C%20kit%20details%20and%20delivery%20information."
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Order your kit on WhatsApp (opens in a new tab)"
+            >
+              <svg class="op-wa" aria-hidden="true" focusable="false"><use href="#op-i-wa" /></svg
+              ><span>ORDER YOUR KIT</span> <span class="op-arrow" aria-hidden="true">↗</span
+              ><span class="op-sp a" aria-hidden="true"
+                ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <use href="#op-sparkle" /></svg></span
+              ><span class="op-sp b" aria-hidden="true"
+                ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <use href="#op-sparkle" /></svg></span
+              ><span class="op-sp c" aria-hidden="true"
+                ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <use href="#op-sparkle" /></svg></span
+              ><span class="op-sp d" aria-hidden="true"
+                ><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <use href="#op-sparkle" /></svg
+              ></span>
+            </a>
+            <p class="op-under">
+              <svg
+                viewBox="0 0 60 60"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M50 54 C53 30 34 14 14 12" />
+                <path d="M14 12 L27 3 M14 12 L25 24" /></svg
+              ><span>Pricing, quantity and delivery — let’s talk ♡</span>
+            </p>
+          </div>
+
+          <ul class="op-badges" aria-label="Kit highlights">
+            <li class="op-reveal" style="--d: 0.34s">
+              <span class="op-badge" style="--r: -3deg; --c: var(--pink)"
+                ><svg aria-hidden="true" focusable="false"><use href="#op-i-spring" /></svg>HANDS-ON
+                STEM KIT</span
+              >
+            </li>
+            <li class="op-reveal" style="--d: 0.44s">
+              <span class="op-badge" style="--r: 2deg; --c: var(--cream)"
+                ><svg aria-hidden="true" focusable="false"><use href="#op-i-pencil" /></svg
+                >CLASSROOM READY</span
+              >
+            </li>
+            <li class="op-reveal" style="--d: 0.54s">
+              <span class="op-badge" style="--r: -1.5deg; --c: var(--baby)"
+                ><svg aria-hidden="true" focusable="false"><use href="#op-i-cube" /></svg>LEARN BY
+                BUILDING</span
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="op-marquee" aria-hidden="true">
+        <div class="op-track">
+          <span
+            >SMALL KIT ♡ BIG IMPACT ✦ BUILD · SHAKE · LEARN ♡ EARTHQUAKE SPRINGS ✦ SMALL KIT ♡ BIG
+            IMPACT ✦ BUILD · SHAKE · LEARN ♡ EARTHQUAKE SPRINGS ✦ SMALL KIT ♡ BIG IMPACT ✦ BUILD ·
+            SHAKE · LEARN ♡ EARTHQUAKE SPRINGS ✦ SMALL KIT ♡ BIG IMPACT ✦ BUILD · SHAKE · LEARN ♡
+            EARTHQUAKE SPRINGS ✦ </span
+          ><span
+            >SMALL KIT ♡ BIG IMPACT ✦ BUILD · SHAKE · LEARN ♡ EARTHQUAKE SPRINGS ✦ SMALL KIT ♡ BIG
+            IMPACT ✦ BUILD · SHAKE · LEARN ♡ EARTHQUAKE SPRINGS ✦ SMALL KIT ♡ BIG IMPACT ✦ BUILD ·
+            SHAKE · LEARN ♡ EARTHQUAKE SPRINGS ✦ SMALL KIT ♡ BIG IMPACT ✦ BUILD · SHAKE · LEARN ♡
+            EARTHQUAKE SPRINGS ✦
+          </span>
+        </div>
+      </div>
+    </section>
+    <!-- page 3: kit contents -->
+    <section id="kit-page" aria-labelledby="kit-title">
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+        <defs>
+          <symbol id="k-card" viewBox="0 0 100 100">
+            <g stroke="#1a171c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <rect x="14" y="54" width="72" height="30" rx="2" fill="#d9a566" />
+              <rect x="28" y="16" width="26" height="40" fill="#e8b878" />
+              <rect x="54" y="28" width="18" height="28" fill="#c98f4f" />
+              <path d="M34 26h14M34 36h14M34 46h14M58 38h8M58 47h8" fill="none" />
+            </g>
+          </symbol>
+          <symbol id="k-spring" viewBox="0 0 100 100">
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <rect
+                x="26"
+                y="14"
+                width="48"
+                height="9"
+                rx="3"
+                fill="#7d8f98"
+                stroke="#1a171c"
+                stroke-width="3"
+              />
+              <rect
+                x="26"
+                y="77"
+                width="48"
+                height="9"
+                rx="3"
+                fill="#7d8f98"
+                stroke="#1a171c"
+                stroke-width="3"
+              />
+              <path
+                d="M50 23L68 31 32 39 68 47 32 55 68 63 32 71 50 77"
+                fill="none"
+                stroke="#1a171c"
+                stroke-width="10"
+              />
+              <path
+                d="M50 23L68 31 32 39 68 47 32 55 68 63 32 71 50 77"
+                fill="none"
+                stroke="#ff7448"
+                stroke-width="5"
+              />
+            </g>
+          </symbol>
+          <symbol id="k-motor" viewBox="0 0 100 100">
+            <g stroke="#1a171c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <rect x="22" y="34" width="46" height="32" rx="8" fill="#50d8ff" />
+              <rect x="68" y="46" width="16" height="8" fill="#cfd8dc" />
+              <rect x="82" y="40" width="6" height="20" rx="2" fill="#ff7448" />
+              <path d="M22 44H10M22 56H10" fill="none" />
+              <circle cx="45" cy="50" r="6" fill="#eaf8ff" />
+            </g>
+          </symbol>
+          <symbol id="k-glue" viewBox="0 0 100 100">
+            <g stroke="#1a171c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M44 8h12l3 14H41z" fill="#ff7448" />
+              <path d="M34 22h32l5 10v52a6 6 0 0 1-6 6H35a6 6 0 0 1-6-6V32z" fill="#fff4e6" />
+              <rect x="34" y="46" width="32" height="26" rx="3" fill="#ff9ec7" />
+              <path d="M42 56h16M42 63h10" fill="none" />
+            </g>
+          </symbol>
+          <symbol id="k-scis" viewBox="0 0 100 100">
+            <g stroke="#1a171c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M44 52L70 10 76 14 54 56z" fill="#cfd8dc" />
+              <path d="M56 52L30 10 24 14 46 56z" fill="#e5ecef" />
+              <circle cx="34" cy="76" r="12" fill="#ff9ec7" />
+              <circle cx="66" cy="76" r="12" fill="#ff9ec7" />
+              <circle cx="50" cy="54" r="2.5" fill="#1a171c" />
+            </g>
+          </symbol>
+          <symbol id="k-sheet" viewBox="0 0 100 100">
+            <g stroke="#1a171c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M24 10h38l16 16v64H24z" fill="#fff4e6" />
+              <path d="M62 10v16h16" fill="#ffd6e7" />
+              <path d="M34 40h32M34 52h32M34 64h20" fill="none" />
+              <path d="M34 78l5 5 10-10" fill="none" stroke="#c2457f" />
+            </g>
+          </symbol>
+          <symbol id="k-gift" viewBox="0 0 100 100">
+            <g stroke="#1a171c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <rect x="16" y="40" width="68" height="46" rx="4" fill="#ff9ec7" />
+              <rect x="12" y="30" width="76" height="16" rx="4" fill="#ffb3d1" />
+              <path d="M50 30v56" fill="none" stroke-width="8" />
+              <path d="M50 30v56" fill="none" stroke="#fff4e6" stroke-width="4" />
+              <path
+                d="M50 30C40 10 24 16 32 26 36 30 50 30 50 30zM50 30C60 10 76 16 68 26 64 30 50 30 50 30z"
+                fill="#fff4e6"
+              />
+            </g>
+          </symbol>
+        </defs>
+      </svg>
+      <div class="kp-bg" aria-hidden="true"></div>
+      <div class="kp-wrap">
+        <p class="kp-kick">PAGE 03 / THE KIT</p>
+        <h2 id="kit-title">What’s inside<br /><span>the box?</span></h2>
+        <p class="kp-lead">
+          Everything a class needs to build, shake and learn comes packed in one box. Tap the box to
+          open it, then tap any item to see what it is for.
+        </p>
+        <div class="kp-stage">
+          <div class="kp-boxwrap">
+            <svg
+              id="kit-box"
+              viewBox="0 -40 520 420"
+              role="img"
+              aria-label="Kit box opening to show what is inside"
+            >
+              <ellipse cx="260" cy="346" rx="200" ry="16" fill="#000" opacity=".35" />
+              <g class="kb-lid" stroke="#1a171c" stroke-width="3" stroke-linejoin="round">
+                <rect x="90" y="150" width="340" height="44" rx="4" fill="#e8b878" />
+                <rect x="240" y="150" width="40" height="44" fill="#f1d9a8" opacity=".85" />
+              </g>
+              <rect class="kb-in" x="108" y="176" width="304" height="30" fill="#6b4421" />
+              <g class="kb-it" data-i="k-card" style="--ty: -70px; --r: -14deg; --n: 0">
+                <use href="#k-card" x="90" y="120" width="84" height="84" />
+              </g>
+              <g class="kb-it" data-i="k-spring" style="--ty: -100px; --r: -9deg; --n: 1">
+                <use href="#k-spring" x="148" y="120" width="84" height="84" />
+              </g>
+              <g class="kb-it" data-i="k-motor" style="--ty: -125px; --r: -4deg; --n: 2">
+                <use href="#k-motor" x="206" y="120" width="84" height="84" />
+              </g>
+              <g class="kb-it" data-i="k-gift" style="--ty: -135px; --r: 0deg; --n: 3">
+                <use href="#k-gift" x="264" y="120" width="84" height="84" />
+              </g>
+              <g class="kb-it" data-i="k-glue" style="--ty: -125px; --r: 4deg; --n: 4">
+                <use href="#k-glue" x="322" y="120" width="84" height="84" />
+              </g>
+              <g class="kb-it" data-i="k-scis" style="--ty: -100px; --r: 9deg; --n: 5">
+                <use href="#k-scis" x="380" y="120" width="84" height="84" />
+              </g>
+              <g class="kb-it" data-i="k-sheet" style="--ty: -70px; --r: 14deg; --n: 6">
+                <use href="#k-sheet" x="438" y="120" width="84" height="84" />
+              </g>
+              <g stroke="#1a171c" stroke-width="3" stroke-linejoin="round">
+                <rect x="100" y="190" width="320" height="140" fill="#d9a566" />
+                <rect x="240" y="190" width="40" height="140" fill="#f1d9a8" opacity=".85" />
+                <rect x="128" y="225" width="108" height="72" rx="6" fill="#fff4e6" />
+              </g>
+              <text
+                x="182"
+                y="252"
+                text-anchor="middle"
+                font-family="Manrope,sans-serif"
+                font-weight="800"
+                font-size="13"
+                fill="#1a171c"
+              >
+                EARTHQUAKE
+              </text>
+              <text
+                x="182"
+                y="270"
+                text-anchor="middle"
+                font-family="Manrope,sans-serif"
+                font-weight="800"
+                font-size="15"
+                fill="#c2457f"
+              >
+                SPRINGS
+              </text>
+              <text
+                x="182"
+                y="288"
+                text-anchor="middle"
+                font-family="Manrope,sans-serif"
+                font-size="10"
+                fill="#1a171c"
+              >
+                DIY KIT ♡
+              </text>
+              <g transform="rotate(-6 350 262)">
+                <rect
+                  x="296"
+                  y="244"
+                  width="110"
+                  height="38"
+                  fill="#ff7448"
+                  stroke="#1a171c"
+                  stroke-width="3"
+                />
+                <text
+                  x="351"
+                  y="268"
+                  text-anchor="middle"
+                  font-family="DM Mono,monospace"
+                  font-weight="700"
+                  font-size="11"
+                  fill="#07111a"
+                >
+                  WHAT’S INSIDE?
+                </text>
+              </g></svg
+            ><br /><button class="btn" id="kit-toggle" aria-pressed="false">OPEN THE BOX</button>
+          </div>
+          <div class="kp-detail" id="kit-detail" aria-live="polite">
+            <div class="kd-art">
+              <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+                <use href="#k-card" />
+              </svg>
+            </div>
+            <h3></h3>
+            <p></p>
+          </div>
+        </div>
+        <div class="kp-grid">
+          <button
+            class="kp-card"
+            data-i="k-card"
+            data-t="Cardboard building pieces"
+            data-d="Pre-cut floors, walls and columns that students fold and glue into a tall model building."
+          >
+            <div class="ca">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#k-card" /></svg>
+            </div>
+            <b>Cardboard building pieces</b><small>STRUCTURE</small></button
+          ><button
+            class="kp-card"
+            data-i="k-spring"
+            data-t="Spring foundation"
+            data-d="The springs that go under the model. They are the flexible foundation that soaks up shaking."
+          >
+            <div class="ca">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#k-spring" /></svg>
+            </div>
+            <b>Spring foundation</b><small>FLEXIBLE BASE</small></button
+          ><button
+            class="kp-card"
+            data-i="k-motor"
+            data-t="Motor & demo parts"
+            data-d="A small motor and demonstration components that shake the base so students can trigger a mini earthquake."
+          >
+            <div class="ca">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#k-motor" /></svg>
+            </div>
+            <b>Motor & demo parts</b><small>DEMO</small></button
+          ><button
+            class="kp-card"
+            data-i="k-glue"
+            data-t="Glue"
+            data-d="Strong glue for sticking the cardboard pieces together while you build."
+          >
+            <div class="ca">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#k-glue" /></svg>
+            </div>
+            <b>Glue</b><small>TOOLS</small></button
+          ><button
+            class="kp-card"
+            data-i="k-scis"
+            data-t="Scissors"
+            data-d="Safe scissors for trimming and shaping the cardboard parts."
+          >
+            <div class="ca">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#k-scis" /></svg>
+            </div>
+            <b>Scissors</b><small>TOOLS</small></button
+          ><button
+            class="kp-card"
+            data-i="k-sheet"
+            data-t="Assembly & activity sheet"
+            data-d="Step-by-step assembly instructions and activity materials for a guided classroom demonstration."
+          >
+            <div class="ca">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#k-sheet" /></svg>
+            </div>
+            <b>Assembly & activity sheet</b><small>LEARN</small></button
+          ><button
+            class="kp-card"
+            data-i="k-gift"
+            data-t="Random gift on luck ✦"
+            data-d="Every box has a chance of a surprise gift inside. Open it and see if you are lucky!"
+          >
+            <div class="ca">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#k-gift" /></svg>
+            </div>
+            <b>Random gift on luck ✦</b><small>SURPRISE</small>
+          </button>
+        </div>
+        <div class="kp-cta">
+          <a class="btn hot" data-wa href="https://wa.me/" target="_blank" rel="noopener noreferrer"
+            >ORDER THIS KIT ↗</a
+          ><a class="btn" href="#model-stage">↑ BACK TO THE MODEL</a>
+        </div>
+        <div class="kp-foot">
+          EARTHQUAKE SPRINGS — STUDENT ENTREPRENEUR PROJECT · TEAM: PANKURI · AMBIKA · BHAVIKA ·
+          PRATIBHA · KANCHAN
+        </div>
+        <div class="kp-dev">developer @inkedbypratik</div>
+      </div>
+    </section>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      // 3D model for page 1 - @inkedbypratik
+      import * as THREE from "three";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+      const canvas = document.createElement("canvas");
+      document.body.prepend(canvas);
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x03070d, 0.045);
+      const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
+      camera.position.set(11, 8, 14);
+      const controls = new OrbitControls(camera, canvas);
+      controls.target.set(0, 2, 0);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.085;
+      controls.enableZoom = false;
+      controls.minDistance = 8;
+      controls.maxDistance = 28;
+      controls.maxPolarAngle = Math.PI * 0.48;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.45;
+      scene.add(new THREE.HemisphereLight(0x93e8ff, 0x2b1710, 1.3));
+      const key = new THREE.DirectionalLight(0xa8eaff, 2.3);
+      key.position.set(7, 12, 9);
+      key.castShadow = true;
+      key.shadow.mapSize.set(1024, 1024);
+      scene.add(key);
+      const fill = new THREE.PointLight(0xff623f, 34, 12, 2);
+      fill.position.set(0, 1, 1);
+      scene.add(fill);
+      const group = new THREE.Group();
+      scene.add(group);
+      const addEdges = (obj, color = 0x55dcff, opacity = 0.9) => {
+        const line = new THREE.LineSegments(
+          new THREE.EdgesGeometry(obj.geometry),
+          new THREE.LineBasicMaterial({ color, transparent: true, opacity }),
+        );
+        line.position.copy(obj.position);
+        line.rotation.copy(obj.rotation);
+        line.scale.copy(obj.scale);
+        obj.parent.add(line);
+        return line;
+      };
+      const box = (w, h, d, color, opacity = 1, y = 0) => {
+        const m = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          new THREE.MeshStandardMaterial({
+            color,
+            transparent: opacity < 1,
+            opacity,
+            roughness: 0.65,
+            metalness: 0.28,
+          }),
+        );
+        m.position.y = y;
+        m.castShadow = m.receiveShadow = true;
+        group.add(m);
+        addEdges(m);
+        return m;
+      };
+
+      // soil layers under the building
+      [
+        [9.6, 0.55, 0x563526, -0.28],
+        [9.15, 0.72, 0x8b5135, -0.85],
+        [8.7, 0.8, 0xb57949, -1.55],
+        [8.2, 1, 0x694431, -2.42],
+      ].forEach(([s, h, c, y], i) => {
+        const layer = box(s, h, s, c, 0.7, y);
+        layer.position.x = -0.28 + i * 0.1;
+        layer.position.z = 0.08 - i * 0.08;
+      });
+      const bedrock = box(10, 0.36, 10, 0x1e2a32, 0.95, -3.1);
+      bedrock.name = "bedrock";
+
+      // concrete base
+      const lower = box(7.2, 0.35, 7.2, 0x314852, 0.72, -0.05);
+      const foundation = box(6.55, 0.52, 6.55, 0x71838a, 0.34, 0.45);
+      lower.material.depthWrite = false;
+      foundation.material.depthWrite = false;
+      const foundationEdges = addEdges(foundation, 0xd8f7ff, 1);
+      // the six springs under the slab
+      const isolators = [],
+        springLinks = [
+          [
+            "GROUND MOTION",
+            "https://www.usgs.gov/programs/earthquake-hazards/science/earthquake-hazards-program",
+          ],
+          [
+            "FLEXIBLE FOUNDATION",
+            "https://www.fema.gov/emergency-managers/risk-management/earthquake/buildings",
+          ],
+          ["WATCH THE SPRING DEMO", "https://www.youtube.com/shorts/hxhYQgPO6lk"],
+        ];
+      function spring(x, z, index) {
+        const g = new THREE.Group();
+        g.position.set(x, 0.95, z);
+        group.add(g);
+        const capMat = new THREE.MeshStandardMaterial({
+          color: 0x221713,
+          metalness: 0.7,
+          roughness: 0.24,
+        });
+        [-0.54, 0.54].forEach((y) => {
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.13, 32), capMat);
+          cap.position.y = y;
+          cap.castShadow = true;
+          g.add(cap);
+          addEdges(cap, 0xff9877, 0.85);
+        });
+        const pts = [];
+        for (let i = 0; i <= 180; i++) {
+          const t = i / 180;
+          const a = t * Math.PI * 12;
+          pts.push(new THREE.Vector3(0.34 * Math.cos(a), -0.48 + t * 0.96, 0.34 * Math.sin(a)));
+        }
+        const coil = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 220, 0.115, 10, false),
+          new THREE.MeshStandardMaterial({
+            color: 0xff7041,
+            emissive: 0xce2609,
+            emissiveIntensity: 1.2,
+            metalness: 0.75,
+            roughness: 0.25,
+          }),
+        );
+        coil.castShadow = true;
+        g.add(coil);
+        const hit = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.62, 0.62, 1.25, 18),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 }),
+        );
+        hit.userData = { index, coil, g };
+        g.add(hit);
+        isolators.push(hit);
+        const orange = new THREE.PointLight(0xff572d, 2.5, 3.2);
+        orange.position.y = 0;
+        g.add(orange);
+        return g;
+      }
+      const springGroups = [
+        spring(-2.05, -1.85, 0),
+        spring(0, -1.85, 1),
+        spring(2.05, -1.85, 2),
+        spring(-2.05, 1.75, 0),
+        spring(0, 1.75, 1),
+        spring(2.05, 1.75, 2),
+      ];
+      // big slab on top of the springs
+      const isolationDeck = box(6.1, 0.42, 6.1, 0x132831, 0.37, 1.63);
+      isolationDeck.material.depthWrite = false;
+      addEdges(isolationDeck, 0x89eeff);
+
+      // tower: floors, 4 columns and a core
+      const tower = new THREE.Group();
+      tower.position.y = 1.86;
+      group.add(tower);
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x102a3d,
+        metalness: 0.6,
+        roughness: 0.25,
+        transparent: true,
+        opacity: 0.56,
+      });
+      for (let i = 0; i < 15; i++) {
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(4.25, 0.12, 4.25), floorMat);
+        floor.position.y = i * 0.36;
+        floor.castShadow = true;
+        tower.add(floor);
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(floor.geometry),
+          new THREE.LineBasicMaterial({ color: 0x55dcff, transparent: true, opacity: 0.82 }),
+        );
+        edges.position.copy(floor.position);
+        tower.add(edges);
+      }
+      const colMat = new THREE.MeshStandardMaterial({
+        color: 0x74e9ff,
+        emissive: 0x0b7295,
+        emissiveIntensity: 0.5,
+        metalness: 0.85,
+        roughness: 0.15,
+      });
+      [
+        [-1.92, -1.92],
+        [1.92, -1.92],
+        [-1.92, 1.92],
+        [1.92, 1.92],
+      ].forEach(([x, z]) => {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(0.11, 5.25, 0.11), colMat);
+        c.position.set(x, 2.5, z);
+        tower.add(c);
+      });
+      const core = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 5.3, 1.2),
+        new THREE.MeshBasicMaterial({ color: 0x2b9cbd, transparent: true, opacity: 0.08 }),
+      );
+      core.position.y = 2.5;
+      tower.add(core);
+      const coreWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(core.geometry),
+        new THREE.LineBasicMaterial({ color: 0xa5f5ff, transparent: true, opacity: 0.95 }),
+      );
+      coreWire.position.copy(core.position);
+      tower.add(coreWire);
+      // X braces on every side
+      const braceMat = new THREE.MeshStandardMaterial({
+        color: 0xff7448,
+        emissive: 0x8a260b,
+        emissiveIntensity: 0.55,
+        metalness: 0.55,
+        roughness: 0.28,
+      });
+      function addBrace(a, b) {
+        const start = new THREE.Vector3(...a),
+          end = new THREE.Vector3(...b),
+          delta = end.clone().sub(start);
+        const rod = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.035, 0.035, delta.length(), 8),
+          braceMat,
+        );
+        rod.position.copy(start.add(end).multiplyScalar(0.5));
+        rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+        rod.castShadow = true;
+        tower.add(rod);
+      }
+      const braceLevels = Array.from({ length: 14 }, (_, i) => i * 0.36);
+      braceLevels.forEach((y, i) => {
+        const y2 = y + 0.36;
+        const s = 1.92; // alternate diagonals on each face to form X braces
+        if (i % 2 === 0) {
+          addBrace([-s, y, -s], [-s, y2, s]);
+          addBrace([s, y, -s], [s, y2, s]);
+          addBrace([-s, y, -s], [s, y2, -s]);
+          addBrace([-s, y, s], [s, y2, s]);
+        } else {
+          addBrace([-s, y, s], [-s, y2, -s]);
+          addBrace([s, y, s], [s, y2, -s]);
+          addBrace([s, y, -s], [-s, y2, -s]);
+          addBrace([s, y, s], [-s, y2, s]);
+        }
+      });
+
+      // extra scenery: stars, city, tower windows, antenna, ground grid, quake rings
+      const deco = (() => {
+        const g = new THREE.Group();
+        scene.add(g);
+        const N = 800,
+          pa = new Float32Array(N * 3);
+        for (let i = 0; i < N; i++) {
+          const r = 32 + Math.random() * 30,
+            a = Math.random() * 6.283,
+            h = 0.05 + Math.random() * 1.1;
+          pa[i * 3] = Math.cos(a) * r;
+          pa[i * 3 + 1] = h * r * 0.7;
+          pa[i * 3 + 2] = Math.sin(a) * r;
+        }
+        const sg = new THREE.BufferGeometry();
+        sg.setAttribute("position", new THREE.BufferAttribute(pa, 3));
+        const stars = new THREE.Points(
+          sg,
+          new THREE.PointsMaterial({
+            color: 0xcfeeff,
+            size: 0.16,
+            transparent: true,
+            opacity: 0.9,
+            fog: false,
+          }),
+        );
+        g.add(stars);
+        const c = document.createElement("canvas");
+        c.width = 64;
+        c.height = 128;
+        const x = c.getContext("2d");
+        x.fillStyle = "#0b1c2a";
+        x.fillRect(0, 0, 64, 128);
+        for (let i = 0; i < 8; i++)
+          for (let j = 0; j < 16; j++)
+            if (Math.random() < 0.45) {
+              x.fillStyle = Math.random() < 0.2 ? "#ff9b6a" : "#7fe3ff";
+              x.globalAlpha = 0.45 + Math.random() * 0.55;
+              x.fillRect(i * 8 + 2, j * 8 + 2, 4, 4);
+            }
+        const base = new THREE.CanvasTexture(c);
+        base.colorSpace = THREE.SRGBColorSpace;
+        base.wrapS = base.wrapT = THREE.RepeatWrapping;
+        for (let i = 0; i < 34; i++) {
+          const a = (i / 34) * 6.283 + Math.random() * 0.1,
+            r = 17 + Math.random() * 9,
+            w = 1.6 + Math.random() * 2.2,
+            h = 2.5 + Math.random() * 9;
+          const t = base.clone();
+          t.needsUpdate = true;
+          t.repeat.set(w / 2, h / 3);
+          const b = new THREE.Mesh(
+            new THREE.BoxGeometry(w, h, w),
+            new THREE.MeshBasicMaterial({ map: t, color: 0xbfd8e6, fog: false }),
+          );
+          b.position.set(Math.cos(a) * r, h / 2 - 3.3, Math.sin(a) * r);
+          g.add(b);
+          const top = new THREE.LineSegments(
+            new THREE.EdgesGeometry(b.geometry),
+            new THREE.LineBasicMaterial({
+              color: 0x1f6f8c,
+              transparent: true,
+              opacity: 0.6,
+              fog: false,
+            }),
+          );
+          top.position.copy(b.position);
+          g.add(top);
+        }
+        const grid = new THREE.GridHelper(70, 70, 0x1b7a99, 0x0e2a38);
+        grid.position.y = -3.35;
+        grid.material.transparent = true;
+        grid.material.opacity = 0.55;
+        g.add(grid);
+        const rings = [0, 1, 2].map((i) => {
+          const m = new THREE.Mesh(
+            new THREE.RingGeometry(0.97, 1, 72),
+            new THREE.MeshBasicMaterial({
+              color: 0xff7448,
+              transparent: true,
+              opacity: 0,
+              side: THREE.DoubleSide,
+              fog: false,
+            }),
+          );
+          m.rotation.x = -Math.PI / 2;
+          m.position.y = -3.3;
+          g.add(m);
+          return m;
+        });
+        // lit windows on the tower faces
+        const W = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(0.3, 0.13, 0.03),
+          new THREE.MeshBasicMaterial({ color: 0xffffff }),
+          260,
+        );
+        let k = 0;
+        const d = new THREE.Object3D(),
+          col = new THREE.Color();
+        for (let f = 0; f < 15 && k < 260; f++)
+          for (let side = 0; side < 4; side++)
+            for (let j = 0; j < 5 && k < 260; j++) {
+              if (Math.random() < 0.35) continue;
+              const off = -1.5 + j * 0.75;
+              d.rotation.set(0, (side * Math.PI) / 2, 0);
+              const h = 2.14,
+                y = f * 0.36 + 0.18;
+              d.position.set(
+                side === 0 || side === 2 ? off : side === 1 ? h : -h,
+                y,
+                side === 0 ? h : side === 2 ? -h : off,
+              );
+              d.updateMatrix();
+              W.setMatrixAt(k, d.matrix);
+              W.setColorAt(k, col.set(Math.random() < 0.25 ? 0xffa772 : 0x8fe9ff));
+              k++;
+            }
+        W.count = k;
+        tower.add(W);
+        // antenna + beacon
+        const ant = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.03, 0.06, 1.7, 8),
+          new THREE.MeshStandardMaterial({
+            color: 0xff7448,
+            emissive: 0x8a260b,
+            emissiveIntensity: 0.6,
+          }),
+        );
+        ant.position.y = 5.9;
+        tower.add(ant);
+        const beacon = new THREE.Mesh(
+          new THREE.SphereGeometry(0.1, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0xff2a1a }),
+        );
+        beacon.position.y = 6.8;
+        tower.add(beacon);
+        const bl = new THREE.PointLight(0xff3a22, 4, 5);
+        bl.position.y = 6.8;
+        tower.add(bl);
+        // floating dust
+        const DN = 160,
+          dp = new Float32Array(DN * 3);
+        for (let i = 0; i < DN; i++) {
+          dp[i * 3] = (Math.random() - 0.5) * 14;
+          dp[i * 3 + 1] = Math.random() * 9 - 2;
+          dp[i * 3 + 2] = (Math.random() - 0.5) * 14;
+        }
+        const dg = new THREE.BufferGeometry();
+        dg.setAttribute("position", new THREE.BufferAttribute(dp, 3));
+        const dust = new THREE.Points(
+          dg,
+          new THREE.PointsMaterial({
+            color: 0x8fe9ff,
+            size: 0.05,
+            transparent: true,
+            opacity: 0.55,
+          }),
+        );
+        g.add(dust);
+        const mag = document.querySelector("#mag");
+        let ph = 0;
+        return {
+          update(t, q) {
+            stars.rotation.y = t * 0.006;
+            dust.rotation.y = t * 0.03;
+            dust.position.y = Math.sin(t * 0.4) * 0.25;
+            const b = 0.5 + 0.5 * Math.sin(t * 4);
+            beacon.material.color.setRGB(1, 0.16 * b, 0.1 * b);
+            bl.intensity = 1 + 5 * b;
+            if (q > 0) {
+              ph += 0.016;
+              rings.forEach((m, i) => {
+                const p = (ph * 0.9 + i * 0.33) % 1;
+                m.scale.setScalar(1.5 + p * 20);
+                m.material.opacity = (1 - p) * 0.7 * Math.min(1, q);
+              });
+            } else rings.forEach((m) => (m.material.opacity = 0));
+            mag.textContent = q > 0 ? (3.2 + Math.min(q, 2.6) * 1.6).toFixed(1) : "0.0";
+          },
+        };
+      })();
+      const raycaster = new THREE.Raycaster(),
+        mouse = new THREE.Vector2(),
+        tip = document.querySelector("#tip");
+      let active = null,
+        quake = 0,
+        wire = true,
+        hasPointer = false;
+      canvas.addEventListener("pointermove", (e) => {
+        mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+        hasPointer = true;
+        controls.autoRotate = false;
+      });
+      canvas.addEventListener("pointerleave", () => {
+        hasPointer = false;
+        active = null;
+        controls.autoRotate = true;
+        document.body.style.cursor = "grab";
+      });
+      // small zoom on wheel, page still scrolls normally
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          const delta = Math.sign(e.deltaY);
+          const dir = delta > 0 ? 1 : -1;
+          const offset = camera.position.clone().sub(controls.target);
+          offset.multiplyScalar(dir > 0 ? 1.06 : 0.94);
+          const next = offset.length();
+          if (next >= controls.minDistance && next <= controls.maxDistance) {
+            camera.position.copy(controls.target.clone().add(offset));
+            controls.update();
+          }
+        },
+        { passive: true },
+      );
+      canvas.addEventListener("click", (e) => {
+        mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+        raycaster.setFromCamera(mouse, camera);
+        const hit = raycaster.intersectObjects(isolators, false);
+        if (hit.length) {
+          active = isolators.indexOf(hit[0].object);
+          const springData = hit[0].object.userData;
+          controls.autoRotate = false;
+          controls.target.lerp(springData.g.position, 0.6);
+          quake = 1.25;
+          tip.textContent = [
+            "GROUND MOTION / BASE RESPONSE",
+            "FLEXIBLE FOUNDATION / ISOLATION",
+            "SPRING SYSTEM / DEMO",
+          ][springData.index];
+          tip.style.display = "block";
+        }
+      });
+      document.querySelector("#shake").onclick = () => {
+        quake = 2.35 * +document.querySelector("#intensity").value;
+        controls.autoRotate = false;
+      };
+      document.querySelector("#wire").onclick = (e) => {
+        wire = !wire;
+        e.currentTarget.textContent = "WIREFRAME: " + (wire ? "ON" : "OFF");
+        tower.traverse((o) => {
+          if (o.type === "LineSegments") o.visible = wire;
+        });
+      };
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.04),
+          t = clock.elapsedTime;
+        if (quake > 0) {
+          quake -= dt;
+          const p = Math.max(0, quake);
+          group.position.x = Math.sin(t * 24) * 0.15 * p;
+          group.position.z = Math.cos(t * 20) * 0.11 * p;
+          tower.rotation.z = Math.sin(t * 18) * 0.055 * p;
+          springGroups.forEach(
+            (s, i) => (s.scale.y = 1 - Math.max(0, Math.sin(t * 18 + i)) * 0.13 * p),
+          );
+        } else {
+          group.position.x = 0;
+          group.position.z = 0;
+          tower.rotation.z = 0;
+          springGroups.forEach((s) => (s.scale.y = 1));
+        }
+        if (hasPointer) {
+          raycaster.setFromCamera(mouse, camera);
+          const hit = raycaster.intersectObjects(isolators);
+          active = hit.length ? isolators.indexOf(hit[0].object) : null;
+        } else active = null;
+        document.body.style.cursor = active !== null ? "pointer" : "grab";
+        tip.style.display = active !== null ? "block" : "none";
+        isolators.forEach(
+          (s, i) => (s.userData.coil.material.emissiveIntensity = i === active ? 2.2 : 1.2),
+        );
+        if (active !== null) {
+          const v = isolators[active].getWorldPosition(new THREE.Vector3()).project(camera);
+          tip.style.left = (v.x * 0.5 + 0.5) * innerWidth + "px";
+          tip.style.top = (-v.y * 0.5 + 0.5) * innerHeight + "px";
+          tip.textContent = isolatorText(isolators[active].userData.index) + " / CLICK TO FOCUS";
+        }
+        deco.update(t, quake);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      function isolatorText(i) {
+        return ["GROUND MOTION", "FLEXIBLE FOUNDATION", "WATCH DEMO"][i];
+      }
+      function resize() {
+        renderer.setSize(innerWidth, innerHeight);
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+      }
+      addEventListener("resize", resize);
+      resize();
+      animate();
+      const stage = document.querySelector("#model-stage");
+      const ui = document.querySelector("#ui");
+      function updateScrollScene() {
+        const rect = stage.getBoundingClientRect(),
+          activeStage = rect.bottom > innerHeight * 0.25 && rect.top < innerHeight * 0.25;
+        canvas.style.opacity = rect.bottom > 0 && rect.top < innerHeight ? ".95" : "0";
+        canvas.style.pointerEvents = activeStage ? "auto" : "none";
+        ui.style.opacity = rect.bottom > innerHeight * 0.25 ? "1" : "0";
+        ui.style.pointerEvents = rect.bottom > innerHeight * 0.25 ? "auto" : "none";
+      }
+      let scrollTick = false;
+      addEventListener(
+        "scroll",
+        () => {
+          if (!scrollTick) {
+            scrollTick = true;
+            requestAnimationFrame(() => {
+              updateScrollScene();
+              scrollTick = false;
+            });
+          }
+        },
+        { passive: true },
+      );
+      updateScrollScene();
+    </script>
+    <script>
+      /* WhatsApp order button: put the number with country code, digits only */
+      (function () {
+        var WHATSAPP_NUMBER = "918766323257";
+        var MESSAGE =
+          "Hi! I'm interested in ordering the Earthquake Springs DIY kit. Please share the price, kit details and delivery information.";
+
+        var digits = String(WHATSAPP_NUMBER).replace(/\D/g, "");
+        var valid = /^\d{8,15}$/.test(digits);
+        var url = "https://wa.me/" + (valid ? digits : "") + "?text=" + encodeURIComponent(MESSAGE);
+        if (!valid && typeof console !== "undefined") {
+          console.warn(
+            "[Earthquake Springs] WHATSAPP_NUMBER is not set. The order button opens WhatsApp without a pre-selected chat.",
+          );
+        }
+        Array.prototype.forEach.call(document.querySelectorAll("a[data-wa]"), function (a) {
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        });
+
+        var sec = document.getElementById("order-page");
+        if (!sec) return;
+        var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* reveal on scroll */
+        var items = sec.querySelectorAll(".op-reveal, .op-pop");
+        if (!("IntersectionObserver" in window) || reduce) {
+          Array.prototype.forEach.call(items, function (el) {
+            el.classList.add("in");
+          });
+        } else {
+          var io = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (e) {
+                if (e.isIntersecting) {
+                  e.target.classList.add("in");
+                  io.unobserve(e.target);
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: "0px 0px -5% 0px" },
+          );
+          Array.prototype.forEach.call(items, function (el) {
+            io.observe(el);
+          });
+        }
+
+        /* gentle mouse parallax on the stickers (desktop, mouse only) */
+        var layers = sec.querySelectorAll("[data-depth]");
+        if (
+          layers.length &&
+          !reduce &&
+          window.matchMedia &&
+          matchMedia("(hover: hover) and (pointer: fine)").matches
+        ) {
+          var raf = 0,
+            px = 0,
+            py = 0;
+          var apply = function () {
+            raf = 0;
+            Array.prototype.forEach.call(layers, function (el) {
+              var d = parseFloat(el.getAttribute("data-depth")) || 0;
+              el.style.translate = (-px * d).toFixed(1) + "px " + (-py * d).toFixed(1) + "px";
+            });
+          };
+          sec.addEventListener(
+            "pointermove",
+            function (e) {
+              var r = sec.getBoundingClientRect();
+              px = (e.clientX - r.left) / r.width - 0.5;
+              py = (e.clientY - r.top) / r.height - 0.5;
+              if (!raf) raf = requestAnimationFrame(apply);
+            },
+            { passive: true },
+          );
+          sec.addEventListener("pointerleave", function () {
+            px = py = 0;
+            if (!raf) raf = requestAnimationFrame(apply);
+          });
+        }
+      })();
+    </script>
+
+    <div id="pbar"></div>
+    <nav id="pdots" aria-label="Pages">
+      <a href="#model-stage" data-l="01 MODEL"></a><a href="#order-page" data-l="02 ORDER"></a
+      ><a href="#kit-page" data-l="03 THE KIT"></a>
+    </nav>
+    <script>
+      (function () {
+        var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* progress bar + page dots */
+        var bar = document.getElementById("pbar"),
+          dots = [].slice.call(document.querySelectorAll("#pdots a"));
+        addEventListener(
+          "scroll",
+          function () {
+            var h = document.documentElement;
+            bar.style.width = (scrollY / (h.scrollHeight - innerHeight || 1)) * 100 + "%";
+          },
+          { passive: true },
+        );
+        var io = new IntersectionObserver(
+          function (es) {
+            es.forEach(function (e) {
+              if (e.isIntersecting) {
+                dots.forEach(function (d) {
+                  d.classList.toggle("on", d.getAttribute("href") === "#" + e.target.id);
+                });
+              }
+            });
+          },
+          { threshold: 0.5 },
+        );
+        ["model-stage", "order-page", "kit-page"].forEach(function (id) {
+          io.observe(document.getElementById(id));
+        });
+        /* page 2: hearts burst, sticker wiggle, spotlight, polaroid tilt */
+        function burst(x, y, n) {
+          if (reduce) return;
+          for (var i = 0; i < n; i++) {
+            var e = document.createElement("span");
+            e.className = "bst";
+            e.textContent = ["♡", "✦", "✧", "♥"][i % 4];
+            var a = Math.random() * 6.283,
+              d = 50 + Math.random() * 90;
+            e.style.cssText =
+              "left:" +
+              x +
+              "px;top:" +
+              y +
+              "px;--dx:" +
+              Math.cos(a) * d +
+              "px;--dy:" +
+              (Math.sin(a) * d - 40) +
+              "px;color:" +
+              ["#ff9ec7", "#fff4e6", "#ffb3d1"][i % 3] +
+              ";font-size:" +
+              (14 + Math.random() * 16) +
+              "px";
+            document.body.appendChild(e);
+            setTimeout(function () {
+              e.remove();
+            }, 900);
+          }
+        }
+        var op = document.getElementById("order-page");
+        op.addEventListener("click", function (e) {
+          burst(e.clientX, e.clientY, 10);
+          var st = e.target.closest(".op-st");
+          if (st) {
+            st.classList.remove("wig");
+            void st.offsetWidth;
+            st.classList.add("wig");
+          }
+        });
+        op.addEventListener(
+          "pointermove",
+          function (e) {
+            var r = op.getBoundingClientRect();
+            op.style.setProperty("--mx", e.clientX - r.left + "px");
+            op.style.setProperty("--my", e.clientY - r.top + "px");
+            var pol = op.querySelector(".op-polaroid");
+            if (pol && !reduce) {
+              var q = (e.clientX - r.left) / r.width - 0.5;
+              pol.style.rotate = (q * 3).toFixed(2) + "deg";
+            }
+          },
+          { passive: true },
+        );
+        /* page 3: box + item details */
+        var box = document.getElementById("kit-box"),
+          tg = document.getElementById("kit-toggle"),
+          sec = document.getElementById("kit-page"),
+          det = document.getElementById("kit-detail");
+        function set(o) {
+          box.classList.toggle("open", o);
+          tg.textContent = o ? "CLOSE THE BOX" : "OPEN THE BOX";
+          tg.setAttribute("aria-pressed", o);
+        }
+        tg.onclick = function () {
+          set(!box.classList.contains("open"));
+        };
+        box.addEventListener("click", function () {
+          set(!box.classList.contains("open"));
+        });
+        new IntersectionObserver(
+          function (es, o) {
+            es.forEach(function (e) {
+              if (e.isIntersecting) {
+                setTimeout(function () {
+                  set(true);
+                }, 500);
+                o.disconnect();
+              }
+            });
+          },
+          { threshold: 0.35 },
+        ).observe(sec);
+        var cards = [].slice.call(sec.querySelectorAll(".kp-card"));
+        function pick(c) {
+          cards.forEach(function (k) {
+            k.classList.toggle("on", k === c);
+          });
+          [].forEach.call(box.querySelectorAll(".kb-it"), function (g) {
+            g.classList.toggle("hl", g.dataset.i === c.dataset.i);
+          });
+          det.querySelector("use").setAttribute("href", "#" + c.dataset.i);
+          det.querySelector("h3").textContent = c.dataset.t;
+          det.querySelector("p").textContent = c.dataset.d;
+          det.classList.remove("flash");
+          void det.offsetWidth;
+          det.classList.add("flash");
+        }
+        cards.forEach(function (c) {
+          c.addEventListener("click", function () {
+            pick(c);
+            if (!box.classList.contains("open")) set(true);
+          });
+          c.addEventListener("mouseenter", function () {
+            pick(c);
+          });
+          c.addEventListener("focus", function () {
+            pick(c);
+          });
+          c.addEventListener("pointermove", function (e) {
+            var r = c.getBoundingClientRect();
+            c.style.setProperty("--rx", ((e.clientY - r.top) / r.height - 0.5) * -12 + "deg");
+            c.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 12 + "deg");
+          });
+          c.addEventListener("pointerleave", function () {
+            c.style.setProperty("--rx", "0deg");
+            c.style.setProperty("--ry", "0deg");
+          });
+        });
+        pick(cards[0]);
+      })();
+    </script>
+  </body>
+</html>
